@@ -1,6 +1,7 @@
 mod compra;
 mod conversa;
 mod ia;
+mod locais;
 mod telegram;
 #[cfg(test)]
 mod testes;

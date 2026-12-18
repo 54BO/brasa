@@ -135,9 +135,24 @@ impl Compra {
                 nome(&i.produto),
                 reais(i.total().unwrap())
             );
-            if matches!(i.base, Some(Base::Unidade)) {
-                s += &format!(" ({}/{unidade})", reais(i.preco.unwrap()));
-            }
+            let mil = (i.quantidade.unwrap() * 1000.).round() as i64;
+            let (divisor, valor) = match unidade.to_lowercase().as_str() {
+                "g" | "grama" | "gramas" => ("kg", 1000),
+                "ml" => ("L", 1000),
+                _ => (unidade, 1),
+            };
+            let (numerador, denominador) = if matches!(i.base, Some(Base::Unidade)) {
+                (i.preco.unwrap() * valor, 1)
+            } else {
+                (i.preco.unwrap() * 1000 * valor, mil)
+            };
+            let aprox = if numerador % denominador == 0 {
+                ""
+            } else {
+                "≈ "
+            };
+            let preco = (numerador + denominador / 2) / denominador;
+            s += &format!(" ({aprox}{}/{divisor})", reais(preco));
         }
         if self.itens.len() > 1 {
             s += &format!("\nTotal: {}", reais(self.total()));

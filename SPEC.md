@@ -10,6 +10,13 @@ Desenvolva em Rust um bot privado de Telegram para um churrasqueiro brasileiro r
 4. Guardar dados parciais, pedir apenas o que falta e aceitar respostas curtas contextualizadas. Resolver datas relativas em relação ao envio; usar a data da mensagem quando omitida. Sem confirmação adicional, salvar uma compra completa e devolver local, data, itens, quantidades, preços e total. Não indicar sucesso antes de persistir.
 5. Aceitar correção da última compra ativa sem duplicar o lançamento. Correção incompleta mantém a compra original até ser resolvida. `cancelar` descarta apenas o rascunho. `desfazer` marca a última compra como desfeita, excluindo-a dos relatórios. Se houver rascunho, pedir cancelamento antes de desfazer. `/ultima` consulta o último registro ativo.
 
+## Revisão 0.2.0 — identidade de locais e preços
+
+- Cadastro por conta. Normalizar caixa, espaços e diacríticos para comparação. Exibir iniciais maiúsculas, preposições minúsculas e acentos em português, preservando nomes próprios. Não inferir que filiais numeradas diferentes são a mesma.
+- Para uma grafia nova próxima à conhecida, conservar a compra completa como rascunho e solicitar confirmação. Usar distância de Damerau-Levenshtein de até uma edição a partir de quatro caracteres, duas a partir de doze. Nunca unir por distância sem confirmação. Lembrar tanto a aceitação quanto a recusa. `cancelar` não ensina a variante.
+- Para histórico pré-existente, `/revisar` permite agrupar ou distinguir um par por vez. Preservar dados e valores originais, refletir agrupamentos nas consultas. Não enviar lista de locais para a IA.
+- Resumo e `/ultima` sempre mostram preço por unidade. Para totais de linha, derivar o custo unitário sem substituir o total. Ex.: 2 kg por R$ 67 → R$ 33,50/kg. Sinalizar com `≈` o arredondamento ao centavo. Apresentar g em R$/kg e ml em R$/L.
+
 ## Contrato técnico
 
 - Separar adaptador Telegram, extração, regras e persistência. Telegram via HTTPS `getUpdates` com long polling; indicar “digitando” em paralelo com a inferência. Uma instância por bot. Salvar resposta e mudança de estado na mesma transação. Chave de idempotência `(conta, message_id)`: reentrega pode repetir resposta, nunca o lançamento.

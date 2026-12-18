@@ -36,13 +36,17 @@ Abra a conversa privada e envie `/start`. Ctrl+C encerra. O bot precisa continua
 
 ## Dados
 
+Desde a v0.2.0, `/revisar` mostra um par de estabelecimentos parecidos por vez. Responda `sim` para agrupar sob o nome indicado, `não` para manter separados ou `cancelar` para adiar. Repita o comando para outros pares. A revisão é por conta, sem envio à IA. Em novas compras, a pergunta sobre um nome parecido aparece depois que os demais campos estiverem completos. A decisão fica registrada. A comparação ignora caixa, espaços repetidos e acentuação; grafias realmente diferentes exigem confirmação para agrupar. Números de filial diferentes não geram sugestões.
+
+Os resumos mostram o custo por unidade, inclusive quando o cliente informou apenas o total da linha. `≈` indica arredondamento. O total original permanece no banco. Gramas e mililitros são apresentados com preço por kg e litro.
+
 O arquivo local `brasa.sqlite` contém dados comerciais sem criptografia, IDs, rascunhos e respostas. Restrinja o diretório e os backups. Para consultar localmente:
 
 ```sh
 sqlite3 -header -column brasa.sqlite 'SELECT * FROM itens_comprados;'
 ```
 
-A consulta administrativa vê **todas** as contas. Um dashboard futuro deve autenticar e filtrar por conta no servidor. O bot não grava o texto bruto como histórico; perguntas e resumos podem reproduzir partes dele. Não há expurgo automático. Telegram recebe as mensagens; a Groq recebe o texto livre, a data e, quando disponível, o rascunho com a pergunta anterior ou a última compra. IDs da plataforma e nomes de perfil ficam fora do pedido à IA.
+A consulta administrativa vê **todas** as contas. Um dashboard futuro deve autenticar e filtrar por conta no servidor. Consulte `compras_ativas` e `itens_comprados` para nomes revisados; o agrupamento preserva o JSON original em `compras`. O bot não grava o texto bruto como histórico; perguntas e resumos podem reproduzir partes dele. Não há expurgo automático. Telegram recebe as mensagens; a Groq recebe o texto livre, a data e, quando disponível, o rascunho com a pergunta anterior ou a última compra. IDs da plataforma e nomes de perfil ficam fora do pedido à IA.
 
 ## Escolhas e pesquisa
 

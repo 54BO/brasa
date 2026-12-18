@@ -32,6 +32,104 @@ fn soma(db: &Connection) -> i64 {
     .unwrap()
 }
 
+fn compra_em(nome: &str) -> Value {
+    let mut v = exemplo();
+    v["compra"]["local"] = json!(nome);
+    v
+}
+
+#[test]
+fn grafia_alias_e_isolamento() {
+    let mut db = abrir(":memory:").unwrap();
+    assert!(simular(&mut db, 1, compra_em("acougue  da vila")).contains("Açougue da Vila"));
+    assert!(simular(&mut db, 2, compra_em("AÇOUGUE DA VILA")).contains("Anotei"));
+    let duvida = simular(&mut db, 3, compra_em("açougue da vilaa"));
+    assert!(duvida.contains("Quis dizer"));
+    assert_eq!(soma(&db), 23940);
+    assert_eq!(comando(&mut db, 1, 4, "talvez"), duvida);
+    assert!(comando(&mut db, 1, 5, "sim!").contains("Açougue da Vila ·"));
+    assert!(comando(&mut db, 1, 5, "sim!").contains("Anotei"));
+    assert_eq!(soma(&db), 35910);
+    assert!(simular(&mut db, 6, compra_em("acougue da vilaa")).contains("Açougue da Vila ·"));
+    let r = responder(&mut db, 2, 1, data(1797600000).unwrap(), "texto", |_| {
+        Ok(serde_json::from_value(compra_em("acougue da vilaa"))?)
+    })
+    .unwrap();
+    assert!(r.contains("Açougue da Vilaa ·"));
+}
+
+#[test]
+fn nomes_distintos_cancelamento_e_filiais() {
+    let mut db = abrir(":memory:").unwrap();
+    simular(&mut db, 1, compra_em("Mercado Rosa"));
+    assert!(simular(&mut db, 2, compra_em("Mercado Rocha")).contains("Quis dizer"));
+    comando(&mut db, 1, 3, "cancelar");
+    assert_eq!(soma(&db), 11970);
+    assert!(simular(&mut db, 4, compra_em("Mercado Rocha")).contains("Quis dizer"));
+    assert!(comando(&mut db, 1, 5, "não").contains("Mercado Rocha ·"));
+    assert!(simular(&mut db, 6, compra_em("Mercado Rocha")).contains("Anotei"));
+    assert!(comando(&mut db, 1, 7, "/revisar").contains("Não encontrei"));
+    assert!(simular(&mut db, 8, compra_em("Supermercado Avenida 1")).contains("Anotei"));
+    assert!(simular(&mut db, 9, compra_em("Supermercado Avenida 2")).contains("Anotei"));
+}
+
+#[test]
+fn revisao_de_legado_preserva_originais() {
+    let mut db = abrir(":memory:").unwrap();
+    for nome in ["emporio do vale", "Empório do Vle"] {
+        db.execute(
+            "INSERT INTO compras(conta,dados,total_centavos) VALUES (1,?,11970)",
+            [compra_em(nome)["compra"].to_string()],
+        )
+        .unwrap();
+    }
+    crate::locais::importar(&mut db).unwrap();
+    let contar = || "SELECT count(distinct estabelecimento) FROM itens_comprados";
+    assert!(comando(&mut db, 1, 1, "/revisar").contains("Empório do Vale"));
+    assert_eq!(
+        db.query_row(contar(), [], |r| r.get::<_, i64>(0)).unwrap(),
+        2
+    );
+    assert!(comando(&mut db, 1, 2, "sim").contains("Agrupei"));
+    crate::locais::importar(&mut db).unwrap();
+    assert_eq!(
+        db.query_row(contar(), [], |r| r.get::<_, i64>(0)).unwrap(),
+        1
+    );
+    assert_eq!(
+        db.query_row("SELECT dados->>'local' FROM compras WHERE id=2", [], |r| {
+            r.get::<_, String>(0)
+        })
+        .unwrap(),
+        "Empório do Vle"
+    );
+    assert_eq!(soma(&db), 23940);
+}
+
+#[test]
+fn custo_por_medida_sem_alterar_total() {
+    let mut db = abrir(":memory:").unwrap();
+    for (n, (q, u, esperado)) in [
+        (2, "kg", "R$ 33,50/kg"),
+        (3, "kg", "≈ R$ 22,33/kg"),
+        (500, "g", "R$ 134,00/kg"),
+        (2, "saco", "R$ 33,50/saco"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut v = exemplo();
+        let i = &mut v["compra"]["itens"][0];
+        i["base"] = json!("item");
+        i["preco"] = json!(6700);
+        i["quantidade"] = json!(q);
+        i["unidade"] = json!(u);
+        let r = simular(&mut db, n as i64, v);
+        assert!(r.contains(esperado) && r.contains("R$ 67,00"));
+    }
+    assert_eq!(soma(&db), 26800);
+}
+
 #[test]
 fn conta_correcao_reentrega_e_desfazer() {
     let mut db = abrir(":memory:").unwrap();

@@ -73,59 +73,70 @@ fn buscar(db: &Connection, conta: i64, descricao: &str) -> Result<Option<Produto
         else {
             continue;
         };
-        let Some(mut nome) = nome else {
+        let Some(nome) = nome else {
             return Ok(Some(Produto {
                 id: None,
                 descricao: descricao.to_owned(),
             }));
         };
-        if n < partes.len() {
-            if partes[n..].iter().any(|p| {
-                matches!(
-                    *p,
-                    "porco"
-                        | "suino"
-                        | "suina"
-                        | "cordeiro"
-                        | "carneiro"
-                        | "ovelha"
-                        | "frango"
-                        | "galinha"
-                        | "boi"
-                        | "bovino"
-                        | "bovina"
-                        | "peixe"
-                        | "bufalo"
-                        | "peru"
-                        | "pato"
-                        | "javali"
-                        | "cabra"
-                )
-            }) {
-                return Ok(None);
-            }
-            // Manter a grafia da marca e do preparo, inclusive hífens.
-            let separador = |c: char| c.is_whitespace() || matches!(c, '-' | '‑' | '–');
-            let mut sufixo = descricao;
-            for _ in 0..n {
-                let Some((_, resto)) = sufixo.trim_start_matches(separador).split_once(separador)
-                else {
-                    return Ok(None);
-                };
-                sufixo = resto;
-            }
-            nome.push(' ');
-            nome.push_str(sufixo.trim_start_matches(separador));
-        }
-        if nome.chars().count() > 70 {
-            nome = descricao.to_owned();
-        }
-        return Ok(Some(Produto {
-            id,
-            descricao: nome,
-        }));
+        return Ok(compor(descricao, &partes, n, nome).map(|descricao| Produto { id, descricao }));
     }
     Ok(None)
+}
+
+// A sugestão e o registro devem reconstruir exatamente a mesma descrição.
+fn compor(descricao: &str, partes: &[&str], n: usize, mut nome: String) -> Option<String> {
+    if n < partes.len() {
+        if partes[n..].iter().any(|p| {
+            matches!(
+                *p,
+                "porco"
+                    | "suino"
+                    | "suina"
+                    | "cordeiro"
+                    | "carneiro"
+                    | "ovelha"
+                    | "frango"
+                    | "galinha"
+                    | "boi"
+                    | "bovino"
+                    | "bovina"
+                    | "peixe"
+                    | "bufalo"
+                    | "peru"
+                    | "pato"
+                    | "javali"
+                    | "cabra"
+            )
+        }) {
+            return None;
+        }
+        // Manter a grafia da marca e do preparo, inclusive hífens.
+        let separador = |c: char| c.is_whitespace() || matches!(c, '-' | '‑' | '–');
+        let mut sufixo = descricao;
+        for _ in 0..n {
+            let (_, resto) = sufixo.trim_start_matches(separador).split_once(separador)?;
+            sufixo = resto;
+        }
+        nome.push(' ');
+        let complemento = sufixo.trim_start_matches(separador);
+        for (i, palavra) in complemento.split_whitespace().enumerate() {
+            if i > 0 {
+                nome.push(' ')
+            }
+            let grafia = match palavra.to_lowercase().as_str() {
+                "angus" => "Angus",
+                "wagyu" => "Wagyu",
+                "hereford" => "Hereford",
+                "brangus" => "Brangus",
+                "nelore" => "Nelore",
+                "braford" => "Braford",
+                _ => palavra,
+            };
+            nome.push_str(grafia);
+        }
+    }
+    (nome.chars().count() <= 70).then_some(nome)
 }
 
 pub fn vincular(db: &Connection, conta: i64, id: i64, c: &Compra) -> Result<()> {
@@ -159,17 +170,18 @@ fn generico(s: &str) -> Option<&'static str> {
     })
 }
 
-fn sugestao(db: &Connection, termo: &str) -> Result<Option<(i64, String)>> {
-    let k = normal(termo);
+fn candidato(db: &Connection, k: &str) -> Result<Option<(i64, String)>> {
     if k.chars().count() < 5 || k.chars().any(char::is_numeric) {
         return Ok(None);
     }
     let mut stmt=db.prepare_cached("SELECT a.chave,f.id,f.nome FROM apelidos a JOIN familias f ON a.familia=f.id WHERE a.conta=0 AND abs(length(a.chave)-length(?))<=1")?;
-    let mut rows = stmt.query([&k])?;
+    let mut rows = stmt.query([k])?;
     let mut candidato = None;
     while let Some(r) = rows.next()? {
         let s: String = r.get(0)?;
-        if strsim::osa_distance(&s, &k) == 1 {
+        if s.split_whitespace().count() == k.split_whitespace().count()
+            && strsim::osa_distance(&s, k) == 1
+        {
             let id = r.get(1)?;
             if candidato
                 .as_ref()
@@ -181,6 +193,18 @@ fn sugestao(db: &Connection, termo: &str) -> Result<Option<(i64, String)>> {
         }
     }
     Ok(candidato)
+}
+
+fn sugestao(db: &Connection, descricao: &str) -> Result<Option<(String, i64, String)>> {
+    let k = normal(descricao);
+    let partes: Vec<_> = k.split_whitespace().collect();
+    for n in (1..=partes.len()).rev() {
+        let termo = partes[..n].join(" ");
+        if let Some((id, nome)) = candidato(db, &termo)? {
+            return Ok(compor(descricao, &partes, n, nome).map(|proposta| (termo, id, proposta)));
+        }
+    }
+    Ok(None)
 }
 
 pub fn conferir(
@@ -199,10 +223,10 @@ pub fn conferir(
             }
         } else if let Some(produto) = buscar(db, conta, s)? {
             *s = produto.descricao;
-        } else if completa && let Some((id, nome)) = sugestao(db, s)? {
+        } else if completa && let Some((termo, id, nome)) = sugestao(db, s)? {
             db.execute(
                 "INSERT INTO sugestoes_produto VALUES(?,?,?)",
-                params![conta, s.as_str(), id],
+                params![conta, termo, id],
             )?;
             return Ok(Some(format!(
                 "Você escreveu “{s}”. Quis dizer “{nome}”? Responda sim ou não."

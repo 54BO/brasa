@@ -82,6 +82,58 @@ fn familias_e_variantes() {
 }
 
 #[test]
+fn corrigir_apenas_o_corte_preserva_complementos() {
+    let mut db = abrir(":memory:").unwrap();
+    let mut v = produto("picnha angus");
+    v["compra"]["itens"][0]["quantidade"] = json!(5);
+    v["compra"]["itens"][0]["preco"] = json!(39000);
+    v["compra"]["itens"][0]["base"] = json!("item");
+    assert!(simular(&mut db, 1, v).contains("Quis dizer “picanha Angus”"));
+    assert_eq!(soma(&db), 0);
+    let r = comando(&mut db, 1, 2, "sim");
+    assert!(r.contains("picanha Angus · R$ 390,00 (R$ 78,00/kg)"));
+    assert!(
+        simular(&mut db, 3, produto("picnha Marca-X maturada"))
+            .contains("picanha Marca-X maturada")
+    );
+    assert!(simular(&mut db, 4, produto("picnha")).contains("de picanha ·"));
+    assert!(simular(&mut db, 5, produto("picnha suína")).contains("Quis dizer “picanha suína”"));
+    assert!(comando(&mut db, 1, 6, "sim").contains("picanha suína"));
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM itens_comprados WHERE familia='picanha'",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        3
+    );
+    assert_eq!(
+        db.query_row(
+            "SELECT categoria FROM itens_comprados ORDER BY compra_id DESC LIMIT 1",
+            [],
+            |r| r.get::<_, String>(0)
+        )
+        .unwrap(),
+        "Suínos"
+    );
+}
+
+#[test]
+fn grafia_complemento_e_local_na_mesma_compra() {
+    let mut db = abrir(":memory:").unwrap();
+    simular(&mut db, 1, compra_em("Mercado Prado"));
+    let mut v = produto("fraldnha hereford  premium");
+    v["compra"]["local"] = json!("Mercado Prato");
+    assert!(simular(&mut db, 2, v).contains("fraldinha Hereford premium"));
+    assert!(comando(&mut db, 1, 3, "sim").contains("Mercado Prado"));
+    assert_eq!(soma(&db), 11970);
+    let r = comando(&mut db, 1, 4, "sim");
+    assert!(r.contains("Mercado Prado") && r.contains("fraldinha Hereford premium"));
+    assert_eq!(soma(&db), 23940);
+}
+
+#[test]
 fn produto_confirmado_lembrado_por_conta() {
     let mut db = abrir(":memory:").unwrap();
     let p = simular(&mut db, 1, produto("picnha"));

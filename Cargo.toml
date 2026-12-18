@@ -1,0 +1,18 @@
+[package]
+name = "brasa"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock","serde"] }
+dotenvy = "0.15"
+reqwest = { version = "0.12", default-features = false, features = ["blocking","json","native-tls"] }
+rusqlite = "0.37"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
+lto = "thin"
+opt-level = "s"

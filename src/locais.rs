@@ -2,7 +2,7 @@ use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, params};
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
-fn chave(s: &str) -> String {
+pub(crate) fn chave(s: &str) -> String {
     s.to_lowercase()
         .nfd()
         .filter(|c| !is_combining_mark(*c))

@@ -17,6 +17,14 @@ Desenvolva em Rust um bot privado de Telegram para um churrasqueiro brasileiro r
 - Para histórico pré-existente, `/revisar` permite agrupar ou distinguir um par por vez. Preservar dados e valores originais, refletir agrupamentos nas consultas. Não enviar lista de locais para a IA.
 - Resumo e `/ultima` sempre mostram preço por unidade. Para totais de linha, derivar o custo unitário sem substituir o total. Ex.: 2 kg por R$ 67 → R$ 33,50/kg. Sinalizar com `≈` o arredondamento ao centavo. Apresentar g em R$/kg e ml em R$/L.
 
+## Revisão 0.3.0 — catálogo e vocabulário regional
+
+- Separar famílias, categorias e apelidos do código de conversa. Usar SQLite com catálogo comum e preferências específicas por conta. Identificar família por ID; manter a descrição com marca, raça ou preparo e a unidade de compra. Classificar linhas antigas sem editar o JSON original.
+- Normalizar acentos, caixa, espaços e hífens para busca. Priorizar o termo mais específico no início da descrição. `contra` e `contra filé` → `contra-filé`; `picanha Angus` → família `picanha`, preservando Angus; `picanha suína` → família própria. Preservar vazio, fraldinha, entrecot e chuleta como cortes distintos.
+- Pedir espécie para termos genéricos como costela e coração. Não memorizar uma espécie padrão. Em compra com vários itens, resolver uma dúvida de cada vez antes de salvar. Para possível erro com uma única família candidata, pedir confirmação e lembrar a decisão nessa conta. Aceitar produtos desconhecidos.
+- Consultas: `itens_comprados` expõe `produto`, `familia_id`, `familia` e `categoria`. Agregar quantidades apenas em unidades compatíveis.
+- **Página futura (fora do marco):** pesquisar por nome, categoria ou apelido; criar família, acrescentar e remover variantes por conta; revisar itens sem família e decisões aprendidas. Exibir conflitos e prévia de compras afetadas antes de reclassificar histórico. Exigir autenticação, permissão por conta, registro de alterações e opção de desfazer.
+
 ## Contrato técnico
 
 - Separar adaptador Telegram, extração, regras e persistência. Telegram via HTTPS `getUpdates` com long polling; indicar “digitando” em paralelo com a inferência. Uma instância por bot. Salvar resposta e mudança de estado na mesma transação. Chave de idempotência `(conta, message_id)`: reentrega pode repetir resposta, nunca o lançamento.

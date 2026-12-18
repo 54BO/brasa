@@ -22,7 +22,7 @@ pub enum Base {
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Item {
-    produto: Option<String>,
+    pub produto: Option<String>,
     quantidade: Option<f64>,
     unidade: Option<String>,
     preco: Option<i64>,

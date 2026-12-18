@@ -38,6 +38,123 @@ fn compra_em(nome: &str) -> Value {
     v
 }
 
+fn produto(s: &str) -> Value {
+    let mut v = exemplo();
+    v["compra"]["itens"][0]["produto"] = json!(s);
+    v
+}
+
+#[test]
+fn familias_e_variantes() {
+    let mut db = abrir(":memory:").unwrap();
+    for (n, (entrada, descricao, familia)) in [
+        ("CONTRA", "contra-filé", "contra-filé"),
+        ("contra file", "contra-filé", "contra-filé"),
+        (
+            "contrafile Angus Marca-X",
+            "contra-filé Angus Marca-X",
+            "contra-filé",
+        ),
+        ("picanha Angus", "picanha Angus", "picanha"),
+        ("picanha de porco", "picanha suína", "picanha suína"),
+        ("vacio", "vazio", "vazio"),
+        ("fraldinha", "fraldinha", "fraldinha"),
+        ("tulipa", "tulipa de frango", "tulipa de frango"),
+        ("drumet", "coxinha da asa", "coxinha da asa"),
+        ("ceva", "cerveja", "cerveja"),
+        ("cacetinhos", "pão francês", "pão francês"),
+        ("carvao vegetal", "carvão", "carvão"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let r = simular(&mut db, n as i64, produto(entrada));
+        assert!(r.contains(descricao), "{r}");
+        let valor: String = db
+            .query_row(
+                "SELECT familia FROM itens_comprados ORDER BY compra_id DESC LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(valor, familia);
+    }
+}
+
+#[test]
+fn produto_confirmado_lembrado_por_conta() {
+    let mut db = abrir(":memory:").unwrap();
+    let p = simular(&mut db, 1, produto("picnha"));
+    assert!(p.contains("Quis dizer “picanha”"));
+    assert_eq!(soma(&db), 0);
+    assert_eq!(comando(&mut db, 1, 2, "talvez"), p);
+    assert!(comando(&mut db, 1, 3, "sim").contains("de picanha"));
+    assert!(simular(&mut db, 4, produto("picnha")).contains("de picanha"));
+    let r = responder(&mut db, 2, 1, data(1797600000).unwrap(), "texto", |_| {
+        Ok(serde_json::from_value(produto("picnha"))?)
+    })
+    .unwrap();
+    assert_eq!(r, p);
+    assert!(comando(&mut db, 2, 2, "não").contains("de picnha"));
+    let r = responder(&mut db, 2, 3, data(1797600000).unwrap(), "texto", |_| {
+        Ok(serde_json::from_value(produto("picnha"))?)
+    })
+    .unwrap();
+    assert!(r.contains("de picnha"));
+}
+
+#[test]
+fn especies_multiplas_e_correcao() {
+    let mut db = abrir(":memory:").unwrap();
+    let mut v = produto("costela");
+    v["compra"]["itens"]
+        .as_array_mut()
+        .unwrap()
+        .push(produto("coração")["compra"]["itens"][0].clone());
+    assert!(simular(&mut db, 1, v).contains("costela de qual animal"));
+    assert!(comando(&mut db, 1, 2, "de porco").contains("coração de qual animal"));
+    assert_eq!(soma(&db), 0);
+    let r = comando(&mut db, 1, 3, "galinha");
+    assert!(r.contains("costela suína") && r.contains("coração de frango"));
+    let mut v = produto("paleta");
+    v["acao"] = json!("corrigir");
+    assert!(simular(&mut db, 4, v).contains("paleta de qual animal"));
+    assert_eq!(soma(&db), 23940);
+    assert!(comando(&mut db, 1, 5, "cordeiro").contains("Corrigi"));
+    assert_eq!(soma(&db), 11970);
+    assert_eq!(
+        db.query_row("SELECT categoria FROM itens_comprados", [], |r| r
+            .get::<_, String>(0))
+            .unwrap(),
+        "Ovinos"
+    );
+}
+
+#[test]
+fn classificacao_de_legado_nao_altera_dados() {
+    let mut db = abrir(":memory:").unwrap();
+    let dados = produto("contra")["compra"].to_string();
+    db.execute(
+        "INSERT INTO compras(conta,dados,total_centavos) VALUES(1,?,11970)",
+        [&dados],
+    )
+    .unwrap();
+    crate::produtos::iniciar(&mut db).unwrap();
+    crate::produtos::iniciar(&mut db).unwrap();
+    assert_eq!(
+        db.query_row("SELECT dados FROM compras", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        dados
+    );
+    assert_eq!(
+        db.query_row("SELECT familia FROM itens_comprados", [], |r| r
+            .get::<_, String>(0))
+            .unwrap(),
+        "contra-filé"
+    );
+    assert_eq!(soma(&db), 11970);
+}
+
 #[test]
 fn grafia_alias_e_isolamento() {
     let mut db = abrir(":memory:").unwrap();

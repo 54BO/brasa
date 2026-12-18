@@ -29,6 +29,20 @@ CREATE TABLE IF NOT EXISTS distintos(
 CREATE TABLE IF NOT EXISTS confirmacoes(
  conta INTEGER PRIMARY KEY, origem TEXT NOT NULL, destino TEXT NOT NULL, historico INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS familias(
+ id INTEGER PRIMARY KEY, nome TEXT UNIQUE NOT NULL, categoria TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS apelidos(
+ conta INTEGER NOT NULL, chave TEXT NOT NULL, familia INTEGER REFERENCES familias(id),
+ PRIMARY KEY(conta,chave)
+);
+CREATE TABLE IF NOT EXISTS familias_itens(
+ compra_id INTEGER REFERENCES compras(id), posicao INTEGER, familia INTEGER REFERENCES familias(id),
+ PRIMARY KEY(compra_id,posicao)
+);
+CREATE TABLE IF NOT EXISTS sugestoes_produto(
+ conta INTEGER PRIMARY KEY, termo TEXT NOT NULL, familia INTEGER NOT NULL REFERENCES familias(id)
+);
 BEGIN;
 DROP VIEW IF EXISTS itens_comprados;
 CREATE VIEW IF NOT EXISTS compras_ativas AS
@@ -41,6 +55,8 @@ CREATE VIEW itens_comprados AS
  i.value->>'preco' preco_centavos, i.value->>'base' base,
  CASE i.value->>'base' WHEN 'item' THEN i.value->>'preco'
  ELSE CAST(((i.value->>'preco') * round((i.value->>'quantidade')*1000)+500)/1000 AS INTEGER)
- END subtotal_centavos
-  FROM compras_ativas c,json_each(c.dados,'$.itens') i;
+  END subtotal_centavos, f.id familia_id, f.nome familia, f.categoria
+  FROM compras_ativas c,json_each(c.dados,'$.itens') i
+  LEFT JOIN familias_itens fi ON fi.compra_id=c.id AND fi.posicao=i.key
+  LEFT JOIN familias f ON f.id=fi.familia;
 COMMIT;

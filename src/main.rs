@@ -2,6 +2,7 @@ mod compra;
 mod conversa;
 mod ia;
 mod locais;
+mod produtos;
 mod telegram;
 #[cfg(test)]
 mod testes;

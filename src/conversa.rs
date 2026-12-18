@@ -2,6 +2,7 @@ use crate::{
     compra::Compra,
     ia::{Acao, Leitura},
     locais::{self, Decisao},
+    produtos,
 };
 use anyhow::{Result, ensure};
 use chrono::NaiveDate;
@@ -15,6 +16,7 @@ pub fn abrir(caminho: &str) -> Result<Connection> {
     let mut db = Connection::open(caminho)?;
     db.execute_batch(include_str!("banco.sql"))?;
     locais::importar(&mut db)?;
+    produtos::iniciar(&mut db)?;
     Ok(db)
 }
 
@@ -78,6 +80,11 @@ fn processar(
         compra: None,
         pergunta: None,
     };
+    let produto = if let Some((dados, p, _)) = &rascunho {
+        produtos::responder(db, conta, texto, dados, p)?
+    } else {
+        produtos::Resposta::Livre
+    };
     let decisao = locais::decidir(db, conta, texto)?;
     let leitura = match decisao {
         Decisao::Resposta(r) => return Ok(r),
@@ -95,39 +102,50 @@ fn processar(
                 pergunta: None,
             }
         }
-        Decisao::Livre => match texto.to_lowercase().as_str() {
-            "/revisar" if rascunho.is_none() => return locais::revisar(db, conta),
-            "/revisar" => {
-                return Ok("Conclua ou cancele a compra atual antes de revisar os locais.".into());
-            }
-            "/start" | "/ajuda" | "oi" | "olá" | "" => return Ok(AJUDA.into()),
-            "/cancelar" | "cancelar" => local(Acao::Cancelar),
-            "/desfazer" | "desfazer" => local(Acao::Desfazer),
-            "/ultima" | "última compra" => {
-                return match &ultima {
-                    Some((_, s)) => Ok(serde_json::from_str::<Compra>(s)?.resumo()),
-                    None => Ok("Ainda não há compras.".into()),
-                };
-            }
-            _ => {
-                let contexto = if let Some((s, p, _)) = &rascunho {
-                    json!({"rascunho":serde_json::from_str::<Value>(s)?,"pergunta_anterior":p})
-                } else if let Some((_, s)) = &ultima {
-                    json!({"ultima":serde_json::from_str::<Value>(s)?})
-                } else {
-                    Value::Null
-                };
-                match interpretar(json!({"hoje":hoje,"contexto":contexto,"mensagem":texto})) {
-                    Ok(l) => l,
-                    Err(e) => {
-                        let status = e.downcast_ref::<reqwest::Error>().and_then(|e| e.status());
-                        eprintln!("Falha de interpretação. HTTP: {status:?}");
-                        return Ok(if status.is_some_and(|s|s==429){
+        Decisao::Livre => match produto {
+            produtos::Resposta::Continuar(c) => Leitura {
+                acao: Acao::Completar,
+                compra: Some(c),
+                pergunta: None,
+            },
+            produtos::Resposta::Repetir => return Ok(rascunho.as_ref().unwrap().1.clone()),
+            produtos::Resposta::Livre => match texto.to_lowercase().as_str() {
+                "/revisar" if rascunho.is_none() => return locais::revisar(db, conta),
+                "/revisar" => {
+                    return Ok(
+                        "Conclua ou cancele a compra atual antes de revisar os locais.".into(),
+                    );
+                }
+                "/start" | "/ajuda" | "oi" | "olá" | "" => return Ok(AJUDA.into()),
+                "/cancelar" | "cancelar" => local(Acao::Cancelar),
+                "/desfazer" | "desfazer" => local(Acao::Desfazer),
+                "/ultima" | "última compra" => {
+                    return match &ultima {
+                        Some((_, s)) => Ok(serde_json::from_str::<Compra>(s)?.resumo()),
+                        None => Ok("Ainda não há compras.".into()),
+                    };
+                }
+                _ => {
+                    let contexto = if let Some((s, p, _)) = &rascunho {
+                        json!({"rascunho":serde_json::from_str::<Value>(s)?,"pergunta_anterior":p})
+                    } else if let Some((_, s)) = &ultima {
+                        json!({"ultima":serde_json::from_str::<Value>(s)?})
+                    } else {
+                        Value::Null
+                    };
+                    match interpretar(json!({"hoje":hoje,"contexto":contexto,"mensagem":texto})) {
+                        Ok(l) => l,
+                        Err(e) => {
+                            let status =
+                                e.downcast_ref::<reqwest::Error>().and_then(|e| e.status());
+                            eprintln!("Falha de interpretação. HTTP: {status:?}");
+                            return Ok(if status.is_some_and(|s|s==429){
                         "Atingi o limite da IA. Nada foi alterado. Reenvie quando a cota renovar."
                     }else{"Não consegui consultar a IA agora. Nada foi alterado. Pode reenviar daqui a pouco?"}.into());
+                        }
                     }
                 }
-            }
+            },
         },
     };
     let limpar = || db.execute("DELETE FROM rascunhos WHERE conta=?", [conta]);
@@ -204,7 +222,10 @@ fn processar(
     if c.validar(hoje).is_err() {
         return Ok(DUVIDA.into());
     }
-    let mut pendencia = pergunta.or_else(|| c.pendencia());
+    let completa = pergunta.is_none() && c.pendencia().is_none();
+    let mut pendencia = produtos::conferir(db, conta, &mut c, completa)?
+        .or(pergunta)
+        .or_else(|| c.pendencia());
     if pendencia.is_none()
         && let Some(nome) = c.local.as_mut()
     {
@@ -229,12 +250,9 @@ fn processar(
         )?;
         "Anotei"
     };
-    locais::vincular(
-        db,
-        conta,
-        alvo.unwrap_or_else(|| db.last_insert_rowid()),
-        c.local.as_deref().unwrap(),
-    )?;
+    let id = alvo.unwrap_or_else(|| db.last_insert_rowid());
+    locais::vincular(db, conta, id, c.local.as_deref().unwrap())?;
+    produtos::vincular(db, conta, id, &c)?;
     limpar()?;
     Ok(format!("{verbo} ✅\n{}", c.resumo()))
 }

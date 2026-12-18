@@ -1,0 +1,232 @@
+# Categoria|Família|Apelidos e grafias alternativas
+Bovinos|contra-filé|contra|contrafilé|contra filé|contra files|contra-filés|contrafilés|contra filé bovino
+Bovinos|picanha|picanhas|picanha bovina
+Bovinos|maminha|maminhas|maminha da alcatra
+Bovinos|alcatra|alcatras|alcatra bovina
+Bovinos|miolo de alcatra|miolo da alcatra|coração da alcatra|coração de alcatra
+Bovinos|baby beef|baby bife
+Bovinos|fraldinha|fraldinhas|fraldinha bovina
+Bovinos|fraldão
+Bovinos|vazio|vacío|vazio bovino|bife do vazio|bife de vazio
+Bovinos|matambre|matambre bovino
+Bovinos|entrecot|entrecôte|entrecote|entrecó
+Bovinos|bife ancho|ancho|bifes ancho
+Bovinos|bife de chorizo|chorizo bovino|bife chorizo|bife de choriço
+Bovinos|assado de tira|asado de tira|assado em tira|assado de tiras
+Bovinos|costela bovina|costela de boi|costela de gado|costela de rês|costela de vaca|costelão bovino|costelão de boi|costelas bovinas
+Bovinos|costela janela|janela de costela|costela em janela
+Bovinos|costela minga|minga
+Bovinos|costela ripa|costela de ripa
+Bovinos|costela gaúcha|costelão gaúcho
+Bovinos|costela do dianteiro|costela dianteira bovina
+Bovinos|costela do traseiro|costela traseira bovina
+Bovinos|ponta de agulha|ponta da agulha
+Bovinos|ponta de peito|ponta do peito
+Bovinos|granito|granito bovino
+Bovinos|peito bovino|peito de boi|peito de gado
+Bovinos|brisket
+Bovinos|cupim|cupins
+Bovinos|filé mignon|filé mignon bovino|filet mignon|mignon bovino
+Bovinos|chuleta bovina|chuleta de boi|chuleta de gado|chuletas bovinas|bisteca bovina
+Bovinos|capa de filé|capa do filé|capa de contrafilé|capa de contra filé
+Bovinos|filé de costela|filé da costela
+Bovinos|coxão mole|chã de dentro|coxão de dentro
+Bovinos|coxão duro|chã de fora|coxão de fora
+Bovinos|patinho|patinho bovino
+Bovinos|lagarto|tatu bovino|tatu
+Bovinos|acém|acém bovino
+Bovinos|raquete|raquete bovina
+Bovinos|peixinho bovino|peixinho da paleta
+Bovinos|paleta bovina|paleta de gado|paleta de boi
+Bovinos|miolo de paleta bovina
+Bovinos|músculo bovino|músculo de boi
+Bovinos|ossobuco bovino|osso buco bovino
+Bovinos|carne moída bovina|guizado bovino|guisado bovino|carne moída de gado|carne moída de boi
+Bovinos|coração bovino|coração de boi|coração de gado
+Bovinos|língua bovina|língua de boi
+Bovinos|fígado bovino|fígado de boi
+Bovinos|rim bovino|rim de boi
+Bovinos|tripa grossa bovina|tripa grossa de boi
+Bovinos|molleja bovina|mollejas bovinas
+Bovinos|entranha|entraña|entranha bovina
+Bovinos|t-bone|t bone|tbone
+Bovinos|tomahawk
+Bovinos|prime rib
+Bovinos|short rib|short ribs
+Bovinos|ribeye|rib eye|rib-eye
+Bovinos|flat iron|flat iron steak
+Bovinos|denver steak
+Bovinos|porterhouse
+Bovinos|steak de tira
+Bovinos|bananinha|bananinhas|bananinha bovina
+Bovinos|aranha da alcatra|aranha de alcatra
+Bovinos|bombom da alcatra|bombom de alcatra
+Bovinos|charque|charque bovino
+Bovinos|carne de sol|carne-de-sol
+Aves|frango inteiro|frangos inteiros
+Aves|frango|frangos
+Aves|galeto|galetos
+Aves|galeto al primo canto|galeto ao primo canto
+Aves|coxa de frango|coxa|coxas|coxas de frango
+Aves|sobrecoxa de frango|sobrecoxa|sobrecoxas|sobre coxa|sobre coxas|sobrecoxas de frango
+Aves|coxa e sobrecoxa de frango|coxa e sobrecoxa|coxas e sobrecoxas|coxa com sobrecoxa
+Aves|peito de frango|peitos de frango
+Aves|filé de peito de frango|filé de frango|filés de frango|filé do peito de frango
+Aves|sassami|sassami de frango|sassami do peito|filé sassami|filezinho sassami
+Aves|asa de frango|asa|asas|asinha|asinhas|asinha de frango|asinhas de frango|asas de frango
+Aves|meio da asa|meio de asa|meio da asa de frango|meio de asa de frango
+Aves|tulipa de frango|tulipa|tulipas|tulipas de frango
+Aves|coxinha da asa|drumet|drumete|drummette|drumette|drumets|coxinha de asa|coxinhas da asa|coxinha da asa de frango
+Aves|ponta da asa|ponta de asa|pontinha da asa
+Aves|coração de frango|coração de galinha|corações de frango|corações de galinha|coraçãozinho de frango|coraçãozinho de galinha|coração de galeto
+Aves|moela de frango|moela|moelas|moela de galinha
+Aves|fígado de frango|fígado de galinha
+Aves|pescoço de frango
+Aves|dorso de frango
+Aves|frango a passarinho
+Aves|codorna|codornas
+Aves|pato|patos
+Aves|peito de pato|magret de pato
+Aves|peru
+Aves|chester
+Suínos|costela suína|costela de porco|costelinha suína|costelinha de porco|costela de suíno|costelas suínas|costelinhas de porco
+Suínos|picanha suína|picanha de porco
+Suínos|bisteca suína|bisteca de porco|chuleta suína|chuleta de porco|bistecas suínas
+Suínos|copa-lombo|copa lombo|copalombo|copa lombo suíno|sobrepaleta suína|sobrepaleta de porco
+Suínos|lombo suíno|lombo de porco|lombinho de porco|lombinho suíno
+Suínos|filé mignon suíno|mignon suíno|filé mignon de porco
+Suínos|pernil suíno|pernil de porco
+Suínos|paleta suína|paleta de porco
+Suínos|barriga suína|barriga de porco
+Suínos|panceta|pancetta|panceta suína
+Suínos|pururuca
+Suínos|torresmo
+Suínos|toucinho|toicinho
+Suínos|bacon|bacon suíno
+Suínos|leitão|leitoa
+Suínos|joelho de porco|joelho suíno
+Suínos|coração suíno|coração de porco
+Suínos|matambre suíno|matambre de porco
+Suínos|vazio suíno|vazio de porco
+Suínos|fraldinha suína|fraldinha de porco
+Ovinos|cordeiro|cordeiros
+Ovinos|ovelha
+Ovinos|carneiro
+Ovinos|costela de cordeiro|costelinha de cordeiro|costelas de cordeiro
+Ovinos|costela de ovelha
+Ovinos|costela de carneiro
+Ovinos|paleta de cordeiro|paletas de cordeiro
+Ovinos|paleta de ovelha
+Ovinos|pernil de cordeiro|pernis de cordeiro
+Ovinos|pernil de ovelha
+Ovinos|carré de cordeiro|carré francês de cordeiro
+Ovinos|chuleta de cordeiro|chuletas de cordeiro
+Ovinos|picanha de cordeiro
+Ovinos|lombo de cordeiro
+Ovinos|vazio de cordeiro
+Ovinos|espinhaço de ovelha
+Ovinos|espinhaço de cordeiro
+Ovinos|pescoço de cordeiro
+Embutidos|linguiça|linguiças
+Embutidos|linguiça campeira|linguiça campeira gaúcha
+Embutidos|linguiça toscana|toscana|linguiças toscanas
+Embutidos|linguiça de frango|linguiça de galinha
+Embutidos|linguiça suína|linguiça de porco
+Embutidos|linguiça bovina|linguiça de gado|linguiça de boi
+Embutidos|linguiça mista
+Embutidos|linguiça calabresa|calabresa
+Embutidos|linguiça colonial
+Embutidos|linguiça fina|linguicinha
+Embutidos|linguiça cuiabana|cuiabana
+Embutidos|salsichão|salsichões
+Embutidos|salame|salames
+Embutidos|morcela|morcilla
+Embutidos|chouriço
+Embutidos|paio
+Embutidos|salsicha|salsichas
+Pescados|tilápia
+Pescados|filé de tilápia
+Pescados|salmão
+Pescados|tainha
+Pescados|dourado
+Pescados|pacu
+Pescados|costela de tambaqui|costelinha de tambaqui
+Pescados|camarão|camarões
+Acompanhamentos|pão de alho|pães de alho|pao alho|pãozinho de alho
+Acompanhamentos|pão francês|cacetinho|cacetinhos|pães franceses
+Acompanhamentos|pão|pães
+Acompanhamentos|queijo coalho|queijo de coalho
+Acompanhamentos|queijo provolone|provolone
+Acompanhamentos|queijo colonial
+Acompanhamentos|queijo mussarela|muçarela|mussarela|queijo muçarela
+Acompanhamentos|aipim|mandioca|macaxeira
+Acompanhamentos|batata|batatas
+Acompanhamentos|batata-doce|batata doce
+Acompanhamentos|arroz
+Acompanhamentos|feijão
+Acompanhamentos|farofa
+Acompanhamentos|farinha de mandioca
+Acompanhamentos|maionese
+Acompanhamentos|salada de maionese
+Acompanhamentos|vinagrete
+Acompanhamentos|abacaxi|abacaxis
+Acompanhamentos|banana|bananas
+Acompanhamentos|cebola|cebolas
+Acompanhamentos|tomate|tomates
+Acompanhamentos|pimentão|pimentões
+Acompanhamentos|milho|espiga de milho
+Acompanhamentos|abobrinha
+Acompanhamentos|berinjela
+Acompanhamentos|cogumelo|cogumelos
+Temperos|sal grosso
+Temperos|sal de parrilla|sal de parrilha|sal parrilla|sal parrilha
+Temperos|sal fino
+Temperos|sal
+Temperos|chimichurri
+Temperos|alho
+Temperos|limão|limões
+Temperos|pimenta-do-reino|pimenta do reino
+Temperos|páprica
+Temperos|alecrim
+Temperos|orégano
+Temperos|salsa|salsinha
+Temperos|cebolinha
+Temperos|azeite
+Temperos|óleo
+Temperos|vinagre
+Temperos|manteiga
+Temperos|molho barbecue|barbecue|molho bbq
+Temperos|molho de alho
+Temperos|mostarda
+Temperos|ketchup|catchup
+Bebidas|água mineral
+Bebidas|água com gás
+Bebidas|água sem gás
+Bebidas|refrigerante|refri|refris|refrigerantes
+Bebidas|suco|sucos
+Bebidas|cerveja|cervejas|ceva|cevas|breja
+Bebidas|chope|chopp
+Bebidas|vinho
+Bebidas|cachaça
+Bebidas|erva-mate|erva mate|erva de chimarrão
+Insumos|carvão|carvão vegetal|carvao de churrasco
+Insumos|lenha
+Insumos|briquete|briquetes
+Insumos|acendedor|acendedores
+Insumos|gelo
+Insumos|gás de cozinha|botijão de gás|gás glp
+Insumos|papel alumínio|papel de alumínio|papel-alumínio
+Insumos|papel toalha|papel-toalha
+Insumos|filme plástico|plástico filme|filme pvc
+Insumos|guardanapo|guardanapos
+Insumos|copo descartável|copos descartáveis
+Insumos|prato descartável|pratos descartáveis
+Insumos|talher descartável|talheres descartáveis
+Insumos|bandeja de alumínio|bandejas de alumínio
+Insumos|marmita|marmitas|marmitex
+Insumos|saco de lixo|sacos de lixo
+Insumos|luva descartável|luvas descartáveis
+Insumos|espeto|espetos
+Insumos|palito de churrasco|palitos de churrasco|espeto de bambu
+Insumos|grelha|grelhas
+Insumos|detergente

@@ -1,0 +1,16 @@
+[Unit]
+Description=Brasa — registro de compras pelo Telegram
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/brasa
+ExecStart=%h/.local/share/brasa/bin/brasa-v0.4.0
+Restart=on-failure
+RestartSec=10s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

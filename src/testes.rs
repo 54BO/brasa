@@ -12,9 +12,51 @@ fn exemplo() -> Value {
         "itens":[{"produto":"contra-filé","quantidade":3,"unidade":"kg","preco":3990,"base":"unidade"}]}})
 }
 fn simular(db: &mut Connection, n: i64, v: Value) -> String {
-    responder(db, 1, n, data(1797600000).unwrap(), "texto", |_| {
-        Ok(serde_json::from_value(v)?)
-    })
+    simular_conta(db, 1, n, v)
+}
+fn adaptar(v: Value) -> Value {
+    json!({"acao":v["acao"],"compras":[v["compra"]]})
+}
+fn simular_conta(db: &mut Connection, conta: i64, n: i64, mut v: Value) -> String {
+    let c = &mut v["compra"];
+    let mut texto = format!("{}: ", c["local"].as_str().unwrap_or_default());
+    if let Some(itens) = c["itens"].as_array_mut() {
+        for i in itens {
+            let mut s = format!(
+                "{} {} de {}",
+                i["quantidade"],
+                i["unidade"].as_str().unwrap_or_default(),
+                i["produto"].as_str().unwrap_or_default()
+            );
+            if let Some(p) = i["preco"].as_i64() {
+                s += &format!(
+                    " {} {}",
+                    crate::compra::reais(p),
+                    match i["base"].as_str() {
+                        Some("unidade") => "cada",
+                        Some("item") => "tudo",
+                        _ => "",
+                    }
+                )
+            }
+            texto += &format!("{s}; ");
+            i["trecho"] = json!(s.trim());
+        }
+    }
+    if let Some(p) = c["total_informado"].as_i64() {
+        let total = format!("total: {}", crate::compra::reais(p));
+        texto += &total;
+        c["evidencia_total"] = json!(total)
+    }
+    receber(
+        db,
+        conta,
+        n,
+        data(1797600000).unwrap(),
+        1797600000 + n * 180,
+        &texto,
+        |_| Ok(serde_json::from_value(adaptar(v))?),
+    )
     .unwrap()
 }
 fn comando(db: &mut Connection, id: i64, n: i64, s: &str) -> String {
@@ -42,6 +84,44 @@ fn produto(s: &str) -> Value {
     let mut v = exemplo();
     v["compra"]["itens"][0]["produto"] = json!(s);
     v
+}
+
+#[test]
+fn f03_correcao_parcial() {
+    let mut db = abrir(":memory:").unwrap();
+    let mut v = produto("fraldinha");
+    v["compra"]["itens"] = json!([{"produto":"fraldinha","quantidade":2,"unidade":"kg","preco":6700,"base":"item"},{"produto":"maminha","quantidade":2,"unidade":"kg","preco":6700,"base":"item"}]);
+    simular(&mut db, 1, v.clone());
+    v["acao"] = json!("corrigir");
+    v["compra"]["itens"].as_array_mut().unwrap().pop();
+    v["compra"]["itens"][0]["quantidade"] = json!(3);
+    simular(&mut db, 2, v);
+    assert_eq!(soma(&db), 13400);
+}
+
+#[test]
+fn f02_cotacao() {
+    let mut db = abrir(":memory:").unwrap();
+    let mut v = exemplo();
+    v["compra"]["itens"][0] =
+        json!({"produto":"contra","quantidade":500,"unidade":"g","preco":4990,"base":"unidade"});
+    responder(
+        &mut db,
+        1,
+        1,
+        data(1797600000).unwrap(),
+        "peguei 500g de contra no Mercado X a 49,90 o kg",
+        |_| Ok(serde_json::from_value(adaptar(v))?),
+    )
+    .unwrap();
+    assert_eq!(soma(&db), 2495);
+}
+
+#[test]
+fn p03_preparo() {
+    let mut db = abrir(":memory:").unwrap();
+    assert!(simular(&mut db, 1, produto("costela temperada")).contains("animal"));
+    assert!(comando(&mut db, 1, 2, "é de porco").contains("costela suína temperada"));
 }
 
 #[test]
@@ -142,16 +222,10 @@ fn produto_confirmado_lembrado_por_conta() {
     assert_eq!(comando(&mut db, 1, 2, "talvez"), p);
     assert!(comando(&mut db, 1, 3, "sim").contains("de picanha"));
     assert!(simular(&mut db, 4, produto("picnha")).contains("de picanha"));
-    let r = responder(&mut db, 2, 1, data(1797600000).unwrap(), "texto", |_| {
-        Ok(serde_json::from_value(produto("picnha"))?)
-    })
-    .unwrap();
+    let r = simular_conta(&mut db, 2, 1, produto("picnha"));
     assert_eq!(r, p);
     assert!(comando(&mut db, 2, 2, "não").contains("de picnha"));
-    let r = responder(&mut db, 2, 3, data(1797600000).unwrap(), "texto", |_| {
-        Ok(serde_json::from_value(produto("picnha"))?)
-    })
-    .unwrap();
+    let r = simular_conta(&mut db, 2, 3, produto("picnha"));
     assert!(r.contains("de picnha"));
 }
 
@@ -170,10 +244,23 @@ fn especies_multiplas_e_correcao() {
     assert!(r.contains("costela suína") && r.contains("coração de frango"));
     let mut v = produto("paleta");
     v["acao"] = json!("corrigir");
-    assert!(simular(&mut db, 4, v).contains("paleta de qual animal"));
+    assert!(simular(&mut db, 4, v.clone()).contains("qual item"));
+    v["compra"]["itens"][0] = json!({"linha":1,"produto":"paleta","operacao":"trocar"});
+    let r = responder(
+        &mut db,
+        1,
+        5,
+        data(1797600000).unwrap(),
+        "trocar o primeiro por paleta",
+        |_| Ok(serde_json::from_value(adaptar(v))?),
+    )
+    .unwrap();
+    assert!(r.contains("Trocar costela suína por paleta"));
+    assert!(comando(&mut db, 1, 6, "sim").contains("paleta de qual animal"));
     assert_eq!(soma(&db), 23940);
-    assert!(comando(&mut db, 1, 5, "cordeiro").contains("Corrigi"));
-    assert_eq!(soma(&db), 11970);
+    assert!(comando(&mut db, 1, 7, "cordeiro").contains("Corrigi"));
+    assert_eq!(soma(&db), 23940);
+    assert!(comando(&mut db, 1, 8, "/ultima").contains("coração de frango"));
     assert_eq!(
         db.query_row("SELECT categoria FROM itens_comprados", [], |r| r
             .get::<_, String>(0))
@@ -184,15 +271,15 @@ fn especies_multiplas_e_correcao() {
 
 #[test]
 fn classificacao_de_legado_nao_altera_dados() {
-    let mut db = abrir(":memory:").unwrap();
+    let db = abrir(":memory:").unwrap();
     let dados = produto("contra")["compra"].to_string();
     db.execute(
         "INSERT INTO compras(conta,dados,total_centavos) VALUES(1,?,11970)",
         [&dados],
     )
     .unwrap();
-    crate::produtos::iniciar(&mut db).unwrap();
-    crate::produtos::iniciar(&mut db).unwrap();
+    crate::produtos::iniciar(&db).unwrap();
+    crate::produtos::iniciar(&db).unwrap();
     assert_eq!(
         db.query_row("SELECT dados FROM compras", [], |r| r.get::<_, String>(0))
             .unwrap(),
@@ -220,10 +307,7 @@ fn grafia_alias_e_isolamento() {
     assert!(comando(&mut db, 1, 5, "sim!").contains("Anotei"));
     assert_eq!(soma(&db), 35910);
     assert!(simular(&mut db, 6, compra_em("acougue da vilaa")).contains("Açougue da Vila ·"));
-    let r = responder(&mut db, 2, 1, data(1797600000).unwrap(), "texto", |_| {
-        Ok(serde_json::from_value(compra_em("acougue da vilaa"))?)
-    })
-    .unwrap();
+    let r = simular_conta(&mut db, 2, 1, compra_em("acougue da vilaa"));
     assert!(r.contains("Açougue da Vilaa ·"));
 }
 
@@ -252,7 +336,7 @@ fn revisao_de_legado_preserva_originais() {
         )
         .unwrap();
     }
-    crate::locais::importar(&mut db).unwrap();
+    crate::locais::importar(&db).unwrap();
     let contar = || "SELECT count(distinct estabelecimento) FROM itens_comprados";
     assert!(comando(&mut db, 1, 1, "/revisar").contains("Empório do Vale"));
     assert_eq!(
@@ -260,7 +344,7 @@ fn revisao_de_legado_preserva_originais() {
         2
     );
     assert!(comando(&mut db, 1, 2, "sim").contains("Agrupei"));
-    crate::locais::importar(&mut db).unwrap();
+    crate::locais::importar(&db).unwrap();
     assert_eq!(
         db.query_row(contar(), [], |r| r.get::<_, i64>(0)).unwrap(),
         1
@@ -401,7 +485,8 @@ fn telegram_e_groq_http_simulados() {
     };
     let servidor = thread::spawn(move || {
         let mut rotas = vec![];
-        for _ in 0..3 {
+        let mut falhou = false;
+        for _ in 0..5 {
             let (mut stream, _) = server.accept().unwrap();
             let mut leitor = BufReader::new(&stream);
             let mut linha = String::new();
@@ -424,10 +509,16 @@ fn telegram_e_groq_http_simulados() {
             let r=if caminho=="/ia"{
                 assert_eq!(body["response_format"]["json_schema"]["strict"],true);
                 assert!(!body.to_string().contains("chat_id"));
-                json!({"choices":[{"finish_reason":"stop","message":{"content":exemplo().to_string()}}]})
+                let v=json!({"acao":"nova","pergunta":null,"total_conjunto":null,"evidencia_total":null,"compras":[{"alvo":null,"local":"Mercado X","data":null,"total_informado":null,"evidencia_total":null,"itens":[{"produto":"contra filé","quantidade":3,"unidade":"kg","preco":3990,"base":"unidade","linha":null,"conteudo":null,"unidade_conteudo":null,"cotacao":null,"operacao":null,"trecho":"3k contra filé mercado x 39,90 o kg"}]}]});
+                json!({"choices":[{"finish_reason":"stop","message":{"content":v.to_string()}}]})
             }else{
                 assert_eq!(body["chat_id"],42);
-                if caminho=="/sendMessage"{assert!(body["text"].as_str().unwrap().contains("119,70"));}
+                if caminho=="/sendMessage"{
+                    let s=body["text"].as_str().unwrap();
+                    if s.contains("119,70"){
+                        if !falhou{falhou=true;write!(stream,"HTTP/1.1 503 Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n").unwrap();continue}
+                    }else{assert!(s.contains("texto"))}
+                }
                 json!({"ok":true,"result":true})
             }.to_string();
             write!(
@@ -439,23 +530,173 @@ fn telegram_e_groq_http_simulados() {
             .unwrap();
         }
         rotas.sort();
-        assert_eq!(rotas, ["/ia", "/sendChatAction", "/sendMessage"]);
+        assert_eq!(
+            rotas,
+            [
+                "/ia",
+                "/sendChatAction",
+                "/sendMessage",
+                "/sendMessage",
+                "/sendMessage"
+            ]
+        );
     });
     let mut db = abrir(":memory:").unwrap();
     for (id, tipo) in [(41, "private"), (42, "group"), (42, "private")] {
-        bot.mensagem(
-            &mut db,
-            &json!({"chat":{"id":id,"type":tipo},"from":{"id":id},"message_id":1,"date":1797600000,
-            "text":"3k contra filé mercado x 39,90 o kg"}),
-        )
-        .unwrap();
+        let m = json!({"chat":{"id":id,"type":tipo},"from":{"id":id},"message_id":1,"date":1797600000,
+            "text":"3k contra filé mercado x 39,90 o kg"});
+        if id == 42 && tipo == "private" {
+            assert!(bot.mensagem(&mut db, &m).is_err());
+            assert_eq!(soma(&db), 11970);
+        }
+        bot.mensagem(&mut db, &m).unwrap();
     }
+    bot.mensagem(
+        &mut db,
+        &json!({"chat":{"type":"private","id":42},"from":{"id":42},"photo":[]}),
+    )
+    .unwrap();
     servidor.join().unwrap();
     assert_eq!(soma(&db), 11970);
 }
 
 #[test]
-#[ignore = "envia 8 mensagens reais à Groq, com possível repetição em erro de JSON"]
+fn s02_http_sem_mutacao() {
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let ia = Groq {
+        url: format!("http://{}", server.local_addr().unwrap()),
+        chave: "teste".into(),
+        http: reqwest::blocking::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap(),
+    };
+    let servidor = thread::spawn(move || {
+        for (codigo, body) in [
+            (429, "{}"),
+            (200, "{"),
+            (200, r#"{"choices":[{"finish_reason":"length"}]}"#),
+            (
+                200,
+                r#"{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}"#,
+            ),
+        ] {
+            let (mut s, _) = server.accept().unwrap();
+            let mut leitor = BufReader::new(&s);
+            let mut tamanho = 0;
+            for l in leitor.by_ref().lines() {
+                let l = l.unwrap().to_lowercase();
+                if l.is_empty() {
+                    break;
+                }
+                if let Some(n) = l.strip_prefix("content-length: ") {
+                    tamanho = n.parse().unwrap()
+                }
+            }
+            leitor.read_exact(&mut vec![0; tamanho]).unwrap();
+            write!(
+                s,
+                "HTTP/1.1 {codigo} teste\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        }
+    });
+    let mut db = abrir(":memory:").unwrap();
+    let mut v = exemplo();
+    v["compra"]["itens"][0]["preco"] = Value::Null;
+    simular(&mut db, 1, v);
+    let estado = |db: &Connection| {
+        db.query_row("SELECT dados FROM rascunhos", [], |r| r.get::<_, String>(0))
+            .unwrap()
+    };
+    let antes = estado(&db);
+    for id in 2..=6 {
+        let r = responder(
+            &mut db,
+            1,
+            id,
+            data(1797600000).unwrap(),
+            "a 40 o quilo",
+            |v| {
+                if id == 6 {
+                    return Err(std::io::Error::from(std::io::ErrorKind::TimedOut).into());
+                }
+                ia.ler(v)
+            },
+        )
+        .unwrap();
+        assert!(r.contains("Nada foi alterado"));
+        assert_eq!(estado(&db), antes);
+        assert_eq!(soma(&db), 0)
+    }
+    servidor.join().unwrap()
+}
+
+fn casos() -> Value {
+    serde_json::from_str(include_str!("../docs/v0.4.0/casos.json")).unwrap()
+}
+#[test]
+#[ignore = "31 mensagens fictícias na Groq Free; exige autorização"]
+fn matriz_real() {
+    dotenvy::dotenv().ok();
+    let ia = Groq {
+        http: reqwest::blocking::Client::new(),
+        chave: crate::variavel("GROQ_API_KEY").unwrap(),
+        url: "https://api.groq.com/openai/v1/chat/completions".into(),
+    };
+    let mut db = abrir(":memory:").unwrap();
+    let casos = casos();
+    let mut parar = false;
+    for (n, m) in ["mensagens", "retestes"]
+        .into_iter()
+        .flat_map(|k| casos[k].as_array().unwrap())
+        .enumerate()
+    {
+        if std::env::var_os("BRASA_DIAGNOSTICO").is_some() && m["id"] != "M01" && m["id"] != "M19" {
+            continue;
+        }
+        if n > 0 {
+            thread::sleep(std::time::Duration::from_secs(18))
+        }
+        let inicio = std::time::Instant::now();
+        let conta = m["conversa"].as_i64().unwrap();
+        let mut ms_ia = 0;
+        let r = responder(
+            &mut db,
+            conta,
+            n as i64,
+            "2026-12-18".parse().unwrap(),
+            m["mensagem"].as_str().unwrap(),
+            |v| {
+                let inicio_ia = std::time::Instant::now();
+                let r = ia.ler(v);
+                ms_ia = inicio_ia.elapsed().as_millis();
+                if let Ok(l) = &r {
+                    eprintln!("Extração fictícia: {l:?}")
+                }
+                if let Err(e) = &r {
+                    let status = e.downcast_ref::<reqwest::Error>().and_then(|e| e.status());
+                    parar = status.is_none_or(|s| s.is_client_error());
+                }
+                r
+            },
+        )
+        .unwrap();
+        let linhas:String=db.query_row("SELECT json_group_array(json_array(produto,familia,categoria,quantidade,unidade,conteudo,base,cotacao,subtotal_centavos)) FROM itens_comprados WHERE conta=?",[conta],|r|r.get(0)).unwrap();
+        println!(
+            "{} {}ms IA={ms_ia} {r} {linhas}",
+            m["id"],
+            inicio.elapsed().as_millis()
+        );
+        if parar {
+            break;
+        }
+    }
+}
+
+#[test]
+#[ignore = "envia até 8 mensagens fictícias à Groq Free"]
 fn portugues_real() {
     dotenvy::dotenv().ok();
     let ia = Groq {

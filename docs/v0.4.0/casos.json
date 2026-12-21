@@ -1,0 +1,249 @@
+{
+  "versao_base": "0.3.1",
+  "data_envio": "2026-12-18",
+  "fuso": "-03:00",
+  "instrucoes": "Conversas fictícias isoladas. Manter o histórico somente dentro de cada conversa. IDs e resultados esperados em ACEITE.md.",
+  "mensagens": [
+    {
+      "id": "M01",
+      "conversa": 1,
+      "mensagem": "COMPREI    2,5 KG   DE   CONTRA FILÉ   NO   MERCADO   BOM   A 39,90 O KG!!!"
+    },
+    {
+      "id": "M02",
+      "conversa": 2,
+      "mensagem": "comprei 2,5kg de contra-file,no mercado bom...39,90/kg"
+    },
+    {
+      "id": "M03",
+      "conversa": 3,
+      "mensagem": "cOmPrEi  2 , 5 kg de conTra   fiLe no mercado bom a R$ 39 , 90 o kg"
+    },
+    {
+      "id": "M04",
+      "conversa": 4,
+      "mensagem": "mercado bom,2.5kg,contra,39.90/kg"
+    },
+    {
+      "id": "M05",
+      "conversa": 5,
+      "mensagem": "comprei2kg de picanha no zaffari por150reais"
+    },
+    {
+      "id": "M06",
+      "conversa": 6,
+      "mensagem": "bah   ontemmm pegeui 1kg e meio de vaziu no   nacinal,,, 90 pila tudo"
+    },
+    {
+      "id": "M07",
+      "conversa": 7,
+      "mensagem": "No Atacadao: 2kg de picanha R$80/kg;\n3kg de linguica toscana R$ 21,50/kg. total: R$224,50"
+    },
+    {
+      "id": "M08",
+      "conversa": 8,
+      "mensagem": "no Zaffari peguei 3 pacotes de 500g de pão de alho a 12,90 cada"
+    },
+    {
+      "id": "M09",
+      "conversa": 9,
+      "mensagem": "peguei 500g de contra no Mercado Sul a 49,90 o kg"
+    },
+    {
+      "id": "M10",
+      "conversa": 10,
+      "mensagem": "paguei 1.234,56 nos 15kg de picanha no mercado do zé"
+    },
+    {
+      "id": "M11",
+      "conversa": 11,
+      "mensagem": "comprei 2kg de picanha suina no Sul por 65,00"
+    },
+    {
+      "id": "M12",
+      "conversa": 12,
+      "mensagem": "2 kg de picanha suinaaa no Sul por 65 tudo"
+    },
+    {
+      "id": "M13",
+      "conversa": 13,
+      "mensagem": "não comprei a picanha de 80/kg no mercado A, só levei 2 kg de vazio por 90 reais lá"
+    },
+    {
+      "id": "M14",
+      "conversa": 14,
+      "mensagem": "vi 3kg de costela bovina por 65 no Zaffari mas NAO comprei!!!"
+    },
+    {
+      "id": "M15",
+      "conversa": 15,
+      "mensagem": "vou comprar amanhã 4kg de contra por 160 no mercado bom, anota pra eu lembrar"
+    },
+    {
+      "id": "M16",
+      "conversa": 16,
+      "mensagem": "comprei 2kg de contra no mercado sul a 40 o kg"
+    },
+    {
+      "id": "M17",
+      "conversa": 16,
+      "mensagem": "ops... na vdd foram 3,5kg e nao 2!!"
+    },
+    {
+      "id": "M18",
+      "conversa": 16,
+      "mensagem": "ah e mais 1 kg de contra la tbm, mesmo preco"
+    },
+    {
+      "id": "M19",
+      "conversa": 17,
+      "mensagem": "comprei 2 kg de alcatra no nacional por 98 e 1 kg de linguiça no zaffari por 25"
+    },
+    {
+      "id": "M20",
+      "conversa": 18,
+      "mensagem": "comprei 2kg de fraldinha no super bom por 45,9o o quilo"
+    },
+    {
+      "id": "M21",
+      "conversa": 19,
+      "mensagem": "no Nacional, 2kg de costela temperada por 70"
+    },
+    {
+      "id": "M22",
+      "conversa": 20,
+      "mensagem": "peguei 2kg de picanha no Zaffari 80"
+    },
+    {
+      "id": "M23",
+      "conversa": 21,
+      "mensagem": "meio quilo de coração de galinha a 30 o quilo e um saco de carvão de 5kg por 20 no mercado x"
+    },
+    {
+      "id": "M24",
+      "conversa": 22,
+      "mensagem": "no   MERCADO  SUL comprei 2 kg de pi canha por 120,00"
+    }
+  ],
+  "retestes": [
+    {
+      "id": "R01",
+      "conversa": 101,
+      "mensagem": "no Zaffari peguei 3 pacotes de 500g de pão de alho a 12,90 cada"
+    },
+    {
+      "id": "R02",
+      "conversa": 102,
+      "mensagem": "no Zaffari peguei 3 pacotes de 500g de pão de alho a 12,90 cada"
+    },
+    {
+      "id": "R03",
+      "conversa": 103,
+      "mensagem": "no Zaffari peguei 3 pacotes de pão de alho a 12,90 cada"
+    },
+    {
+      "id": "R04",
+      "conversa": 104,
+      "mensagem": "NO ZAFFARI 3 PCT PÃO DE ALHO 500G R$12,90 CADA"
+    },
+    {
+      "id": "R05",
+      "conversa": 105,
+      "mensagem": "paguei 1.234,56 nos 15kg de picanha no mercado do zé"
+    },
+    {
+      "id": "R06",
+      "conversa": 106,
+      "mensagem": "paguei R$ 1.234,56 nos 15kg de picanha no mercado do zé"
+    },
+    {
+      "id": "R07",
+      "conversa": 107,
+      "mensagem": "peguei 2kg de picanha no Zaffari 80"
+    }
+  ],
+  "calculos": {
+    "unidades": [
+      "kg",
+      "g",
+      "ml",
+      "L",
+      "saco",
+      "pacote",
+      "peça"
+    ],
+    "quantidades_em_milesimos": [
+      1,
+      5,
+      10,
+      25,
+      100,
+      125,
+      199,
+      250,
+      333,
+      375,
+      444,
+      500,
+      655,
+      750,
+      800,
+      999,
+      1000,
+      1001,
+      1250,
+      1500,
+      1999,
+      2000,
+      2750,
+      3000,
+      5000,
+      10000,
+      13678,
+      19000,
+      90000,
+      250000,
+      500000,
+      1000000
+    ],
+    "precos_em_centavos": [
+      1,
+      5,
+      10,
+      49,
+      50,
+      51,
+      99,
+      100,
+      109,
+      199,
+      250,
+      399,
+      500,
+      591,
+      999,
+      1234,
+      1549,
+      1999,
+      2150,
+      2999,
+      3000,
+      3050,
+      3990,
+      4590,
+      4990,
+      5000,
+      6999,
+      7599,
+      8000,
+      10799,
+      20000,
+      50000,
+      123456
+    ],
+    "bases": [
+      "item",
+      "unidade"
+    ]
+  }
+}

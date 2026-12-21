@@ -1,5 +1,8 @@
+#[cfg(test)]
+mod aceite;
 mod compra;
 mod conversa;
+mod evidencia;
 mod ia;
 mod locais;
 mod produtos;

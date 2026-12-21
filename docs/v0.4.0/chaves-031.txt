@@ -1,0 +1,508 @@
+abacaxi|abacaxi
+abacaxis|abacaxi
+abobrinha|abobrinha
+acem|acém
+acem bovino|acém
+acendedor|acendedor
+acendedores|acendedor
+agua com gas|água com gás
+agua mineral|água mineral
+agua sem gas|água sem gás
+aipim|aipim
+alcatra|alcatra
+alcatra bovina|alcatra
+alcatras|alcatra
+alecrim|alecrim
+alho|alho
+ancho|bife ancho
+aranha da alcatra|aranha da alcatra
+aranha de alcatra|aranha da alcatra
+arroz|arroz
+asa|asa de frango
+asa de frango|asa de frango
+asado de tira|assado de tira
+asas|asa de frango
+asas de frango|asa de frango
+asinha|asa de frango
+asinha de frango|asa de frango
+asinhas|asa de frango
+asinhas de frango|asa de frango
+assado de tira|assado de tira
+assado de tiras|assado de tira
+assado em tira|assado de tira
+azeite|azeite
+baby beef|baby beef
+baby bife|baby beef
+bacon|bacon
+bacon suino|bacon
+banana|banana
+bananas|banana
+bananinha|bananinha
+bananinha bovina|bananinha
+bananinhas|bananinha
+bandeja de aluminio|bandeja de alumínio
+bandejas de aluminio|bandeja de alumínio
+barbecue|molho barbecue
+barriga de porco|barriga suína
+barriga suina|barriga suína
+batata|batata
+batata doce|batata-doce
+batatas|batata
+berinjela|berinjela
+bife ancho|bife ancho
+bife chorizo|bife de chorizo
+bife de chorico|bife de chorizo
+bife de chorizo|bife de chorizo
+bife de vazio|vazio
+bife do vazio|vazio
+bifes ancho|bife ancho
+bisteca bovina|chuleta bovina
+bisteca de porco|bisteca suína
+bisteca suina|bisteca suína
+bistecas suinas|bisteca suína
+bombom da alcatra|bombom da alcatra
+bombom de alcatra|bombom da alcatra
+botijao de gas|gás de cozinha
+breja|cerveja
+briquete|briquete
+briquetes|briquete
+brisket|brisket
+cacetinho|pão francês
+cacetinhos|pão francês
+cachaca|cachaça
+calabresa|linguiça calabresa
+camarao|camarão
+camaroes|camarão
+capa de contra file|capa de filé
+capa de contrafile|capa de filé
+capa de file|capa de filé
+capa do file|capa de filé
+carne de sol|carne de sol
+carne moida bovina|carne moída bovina
+carne moida de boi|carne moída bovina
+carne moida de gado|carne moída bovina
+carneiro|carneiro
+carre de cordeiro|carré de cordeiro
+carre frances de cordeiro|carré de cordeiro
+carvao|carvão
+carvao de churrasco|carvão
+carvao vegetal|carvão
+catchup|ketchup
+cebola|cebola
+cebolas|cebola
+cebolinha|cebolinha
+cerveja|cerveja
+cervejas|cerveja
+ceva|cerveja
+cevas|cerveja
+cha de dentro|coxão mole
+cha de fora|coxão duro
+charque|charque
+charque bovino|charque
+chester|chester
+chimichurri|chimichurri
+chope|chope
+chopp|chope
+chorizo bovino|bife de chorizo
+chourico|chouriço
+chuleta bovina|chuleta bovina
+chuleta de boi|chuleta bovina
+chuleta de cordeiro|chuleta de cordeiro
+chuleta de gado|chuleta bovina
+chuleta de porco|bisteca suína
+chuleta suina|bisteca suína
+chuletas bovinas|chuleta bovina
+chuletas de cordeiro|chuleta de cordeiro
+codorna|codorna
+codornas|codorna
+cogumelo|cogumelo
+cogumelos|cogumelo
+contra|contra-filé
+contra file|contra-filé
+contra file bovino|contra-filé
+contra files|contra-filé
+contrafile|contra-filé
+contrafiles|contra-filé
+copa lombo|copa-lombo
+copa lombo suino|copa-lombo
+copalombo|copa-lombo
+copo descartavel|copo descartável
+copos descartaveis|copo descartável
+coracao bovino|coração bovino
+coracao da alcatra|miolo de alcatra
+coracao de alcatra|miolo de alcatra
+coracao de boi|coração bovino
+coracao de frango|coração de frango
+coracao de gado|coração bovino
+coracao de galeto|coração de frango
+coracao de galinha|coração de frango
+coracao de porco|coração suíno
+coracao suino|coração suíno
+coracaozinho de frango|coração de frango
+coracaozinho de galinha|coração de frango
+coracoes de frango|coração de frango
+coracoes de galinha|coração de frango
+cordeiro|cordeiro
+cordeiros|cordeiro
+costela bovina|costela bovina
+costela de boi|costela bovina
+costela de carneiro|costela de carneiro
+costela de cordeiro|costela de cordeiro
+costela de gado|costela bovina
+costela de ovelha|costela de ovelha
+costela de porco|costela suína
+costela de res|costela bovina
+costela de ripa|costela ripa
+costela de suino|costela suína
+costela de tambaqui|costela de tambaqui
+costela de vaca|costela bovina
+costela dianteira bovina|costela do dianteiro
+costela do dianteiro|costela do dianteiro
+costela do traseiro|costela do traseiro
+costela em janela|costela janela
+costela gaucha|costela gaúcha
+costela janela|costela janela
+costela minga|costela minga
+costela ripa|costela ripa
+costela suina|costela suína
+costela traseira bovina|costela do traseiro
+costelao bovino|costela bovina
+costelao de boi|costela bovina
+costelao gaucho|costela gaúcha
+costelas bovinas|costela bovina
+costelas de cordeiro|costela de cordeiro
+costelas suinas|costela suína
+costelinha de cordeiro|costela de cordeiro
+costelinha de porco|costela suína
+costelinha de tambaqui|costela de tambaqui
+costelinha suina|costela suína
+costelinhas de porco|costela suína
+coxa|coxa de frango
+coxa com sobrecoxa|coxa e sobrecoxa de frango
+coxa de frango|coxa de frango
+coxa e sobrecoxa|coxa e sobrecoxa de frango
+coxa e sobrecoxa de frango|coxa e sobrecoxa de frango
+coxao de dentro|coxão mole
+coxao de fora|coxão duro
+coxao duro|coxão duro
+coxao mole|coxão mole
+coxas|coxa de frango
+coxas de frango|coxa de frango
+coxas e sobrecoxas|coxa e sobrecoxa de frango
+coxinha da asa|coxinha da asa
+coxinha da asa de frango|coxinha da asa
+coxinha de asa|coxinha da asa
+coxinhas da asa|coxinha da asa
+cuiabana|linguiça cuiabana
+cupim|cupim
+cupins|cupim
+denver steak|denver steak
+detergente|detergente
+dorso de frango|dorso de frango
+dourado|dourado
+drumet|coxinha da asa
+drumete|coxinha da asa
+drumets|coxinha da asa
+drumette|coxinha da asa
+drummette|coxinha da asa
+entrana|entranha
+entranha|entranha
+entranha bovina|entranha
+entreco|entrecot
+entrecot|entrecot
+entrecote|entrecot
+erva de chimarrao|erva-mate
+erva mate|erva-mate
+espeto|espeto
+espeto de bambu|palito de churrasco
+espetos|espeto
+espiga de milho|milho
+espinhaco de cordeiro|espinhaço de cordeiro
+espinhaco de ovelha|espinhaço de ovelha
+farinha de mandioca|farinha de mandioca
+farofa|farofa
+feijao|feijão
+figado bovino|fígado bovino
+figado de boi|fígado bovino
+figado de frango|fígado de frango
+figado de galinha|fígado de frango
+file da costela|filé de costela
+file de costela|filé de costela
+file de frango|filé de peito de frango
+file de peito de frango|filé de peito de frango
+file de tilapia|filé de tilápia
+file do peito de frango|filé de peito de frango
+file mignon|filé mignon
+file mignon bovino|filé mignon
+file mignon de porco|filé mignon suíno
+file mignon suino|filé mignon suíno
+file sassami|sassami
+files de frango|filé de peito de frango
+filet mignon|filé mignon
+filezinho sassami|sassami
+filme plastico|filme plástico
+filme pvc|filme plástico
+flat iron|flat iron
+flat iron steak|flat iron
+fraldao|fraldão
+fraldinha|fraldinha
+fraldinha bovina|fraldinha
+fraldinha de porco|fraldinha suína
+fraldinha suina|fraldinha suína
+fraldinhas|fraldinha
+frango|frango
+frango a passarinho|frango a passarinho
+frango inteiro|frango inteiro
+frangos|frango
+frangos inteiros|frango inteiro
+galeto|galeto
+galeto al primo canto|galeto al primo canto
+galeto ao primo canto|galeto al primo canto
+galetos|galeto
+gas de cozinha|gás de cozinha
+gas glp|gás de cozinha
+gelo|gelo
+granito|granito
+granito bovino|granito
+grelha|grelha
+grelhas|grelha
+guardanapo|guardanapo
+guardanapos|guardanapo
+guisado bovino|carne moída bovina
+guizado bovino|carne moída bovina
+janela de costela|costela janela
+joelho de porco|joelho de porco
+joelho suino|joelho de porco
+ketchup|ketchup
+lagarto|lagarto
+leitao|leitão
+leitoa|leitão
+lenha|lenha
+limao|limão
+limoes|limão
+lingua bovina|língua bovina
+lingua de boi|língua bovina
+linguica|linguiça
+linguica bovina|linguiça bovina
+linguica calabresa|linguiça calabresa
+linguica campeira|linguiça campeira
+linguica campeira gaucha|linguiça campeira
+linguica colonial|linguiça colonial
+linguica cuiabana|linguiça cuiabana
+linguica de boi|linguiça bovina
+linguica de frango|linguiça de frango
+linguica de gado|linguiça bovina
+linguica de galinha|linguiça de frango
+linguica de porco|linguiça suína
+linguica fina|linguiça fina
+linguica mista|linguiça mista
+linguica suina|linguiça suína
+linguica toscana|linguiça toscana
+linguicas|linguiça
+linguicas toscanas|linguiça toscana
+linguicinha|linguiça fina
+lombinho de porco|lombo suíno
+lombinho suino|lombo suíno
+lombo de cordeiro|lombo de cordeiro
+lombo de porco|lombo suíno
+lombo suino|lombo suíno
+luva descartavel|luva descartável
+luvas descartaveis|luva descartável
+macaxeira|aipim
+magret de pato|peito de pato
+maionese|maionese
+maminha|maminha
+maminha da alcatra|maminha
+maminhas|maminha
+mandioca|aipim
+manteiga|manteiga
+marmita|marmita
+marmitas|marmita
+marmitex|marmita
+matambre|matambre
+matambre bovino|matambre
+matambre de porco|matambre suíno
+matambre suino|matambre suíno
+meio da asa|meio da asa
+meio da asa de frango|meio da asa
+meio de asa|meio da asa
+meio de asa de frango|meio da asa
+mignon bovino|filé mignon
+mignon suino|filé mignon suíno
+milho|milho
+minga|costela minga
+miolo da alcatra|miolo de alcatra
+miolo de alcatra|miolo de alcatra
+miolo de paleta bovina|miolo de paleta bovina
+moela|moela de frango
+moela de frango|moela de frango
+moela de galinha|moela de frango
+moelas|moela de frango
+molho barbecue|molho barbecue
+molho bbq|molho barbecue
+molho de alho|molho de alho
+molleja bovina|molleja bovina
+mollejas bovinas|molleja bovina
+morcela|morcela
+morcilla|morcela
+mostarda|mostarda
+mucarela|queijo mussarela
+musculo bovino|músculo bovino
+musculo de boi|músculo bovino
+mussarela|queijo mussarela
+oleo|óleo
+oregano|orégano
+osso buco bovino|ossobuco bovino
+ossobuco bovino|ossobuco bovino
+ovelha|ovelha
+pacu|pacu
+paes|pão
+paes de alho|pão de alho
+paes franceses|pão francês
+paio|paio
+paleta bovina|paleta bovina
+paleta de boi|paleta bovina
+paleta de cordeiro|paleta de cordeiro
+paleta de gado|paleta bovina
+paleta de ovelha|paleta de ovelha
+paleta de porco|paleta suína
+paleta suina|paleta suína
+paletas de cordeiro|paleta de cordeiro
+palito de churrasco|palito de churrasco
+palitos de churrasco|palito de churrasco
+panceta|panceta
+panceta suina|panceta
+pancetta|panceta
+pao|pão
+pao alho|pão de alho
+pao de alho|pão de alho
+pao frances|pão francês
+paozinho de alho|pão de alho
+papel aluminio|papel alumínio
+papel de aluminio|papel alumínio
+papel toalha|papel toalha
+paprica|páprica
+patinho|patinho
+patinho bovino|patinho
+pato|pato
+patos|pato
+peito bovino|peito bovino
+peito de boi|peito bovino
+peito de frango|peito de frango
+peito de gado|peito bovino
+peito de pato|peito de pato
+peitos de frango|peito de frango
+peixinho bovino|peixinho bovino
+peixinho da paleta|peixinho bovino
+pernil de cordeiro|pernil de cordeiro
+pernil de ovelha|pernil de ovelha
+pernil de porco|pernil suíno
+pernil suino|pernil suíno
+pernis de cordeiro|pernil de cordeiro
+peru|peru
+pescoco de cordeiro|pescoço de cordeiro
+pescoco de frango|pescoço de frango
+picanha|picanha
+picanha bovina|picanha
+picanha de cordeiro|picanha de cordeiro
+picanha de porco|picanha suína
+picanha suina|picanha suína
+picanhas|picanha
+pimenta do reino|pimenta-do-reino
+pimentao|pimentão
+pimentoes|pimentão
+plastico filme|filme plástico
+ponta da agulha|ponta de agulha
+ponta da asa|ponta da asa
+ponta de agulha|ponta de agulha
+ponta de asa|ponta da asa
+ponta de peito|ponta de peito
+ponta do peito|ponta de peito
+pontinha da asa|ponta da asa
+porterhouse|porterhouse
+prato descartavel|prato descartável
+pratos descartaveis|prato descartável
+prime rib|prime rib
+provolone|queijo provolone
+pururuca|pururuca
+queijo coalho|queijo coalho
+queijo colonial|queijo colonial
+queijo de coalho|queijo coalho
+queijo mucarela|queijo mussarela
+queijo mussarela|queijo mussarela
+queijo provolone|queijo provolone
+raquete|raquete
+raquete bovina|raquete
+refri|refrigerante
+refrigerante|refrigerante
+refrigerantes|refrigerante
+refris|refrigerante
+rib eye|ribeye
+ribeye|ribeye
+rim bovino|rim bovino
+rim de boi|rim bovino
+saco de lixo|saco de lixo
+sacos de lixo|saco de lixo
+sal|sal
+sal de parrilha|sal de parrilla
+sal de parrilla|sal de parrilla
+sal fino|sal fino
+sal grosso|sal grosso
+sal parrilha|sal de parrilla
+sal parrilla|sal de parrilla
+salada de maionese|salada de maionese
+salame|salame
+salames|salame
+salmao|salmão
+salsa|salsa
+salsicha|salsicha
+salsichao|salsichão
+salsichas|salsicha
+salsichoes|salsichão
+salsinha|salsa
+sassami|sassami
+sassami de frango|sassami
+sassami do peito|sassami
+short rib|short rib
+short ribs|short rib
+sobre coxa|sobrecoxa de frango
+sobre coxas|sobrecoxa de frango
+sobrecoxa|sobrecoxa de frango
+sobrecoxa de frango|sobrecoxa de frango
+sobrecoxas|sobrecoxa de frango
+sobrecoxas de frango|sobrecoxa de frango
+sobrepaleta de porco|copa-lombo
+sobrepaleta suina|copa-lombo
+steak de tira|steak de tira
+suco|suco
+sucos|suco
+t bone|t-bone
+tainha|tainha
+talher descartavel|talher descartável
+talheres descartaveis|talher descartável
+tatu|lagarto
+tatu bovino|lagarto
+tbone|t-bone
+tilapia|tilápia
+toicinho|toucinho
+tomahawk|tomahawk
+tomate|tomate
+tomates|tomate
+torresmo|torresmo
+toscana|linguiça toscana
+toucinho|toucinho
+tripa grossa bovina|tripa grossa bovina
+tripa grossa de boi|tripa grossa bovina
+tulipa|tulipa de frango
+tulipa de frango|tulipa de frango
+tulipas|tulipa de frango
+tulipas de frango|tulipa de frango
+vacio|vazio
+vazio|vazio
+vazio bovino|vazio
+vazio de cordeiro|vazio de cordeiro
+vazio de porco|vazio suíno
+vazio suino|vazio suíno
+vinagre|vinagre
+vinagrete|vinagrete
+vinho|vinho

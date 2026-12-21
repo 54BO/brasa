@@ -1,0 +1,957 @@
+{
+  "M01": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "MERCADO BOM",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "CONTRA FILÉ",
+            "quantidade": 2.5,
+            "unidade": "kg",
+            "preco": null,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": "kg",
+            "trecho": "2,5 KG   DE   CONTRA FILÉ   NO   MERCADO   BOM   A 39,90 O KG",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M02": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado bom",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "contra-file",
+            "quantidade": 2.5,
+            "unidade": "kg",
+            "preco": null,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2,5kg de contra-file,no mercado bom...39,90/kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M03": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado bom",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "conTra   fiLe",
+            "quantidade": 2.5,
+            "unidade": "kg",
+            "preco": 9975,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2 , 5 kg de conTra   fiLe no mercado bom a R$ 39 , 90 o kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M04": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado bom",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": null,
+            "quantidade": 2.5,
+            "unidade": "kg",
+            "preco": 9975,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2.5kg,39.90/kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M05": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 15000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de picanha no zaffari por150reais",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M06": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "nacinal",
+        "data": "2026-12-17",
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "vaziu",
+            "quantidade": 1.5,
+            "unidade": "kg",
+            "preco": 9000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "1kg e meio de vaziu",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M07": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Atacadao",
+        "data": null,
+        "total_informado": 22450,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 16000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de picanha R$80/kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          },
+          {
+            "linha": null,
+            "produto": "linguica toscana",
+            "quantidade": 3.0,
+            "unidade": "kg",
+            "preco": 6450,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "3kg de linguica toscana R$ 21,50/kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": "total: R$224,50"
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M08": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "pão de alho",
+            "quantidade": 3.0,
+            "unidade": "pacote",
+            "preco": 1290,
+            "base": "unidade",
+            "conteudo": 500.0,
+            "cotacao": null,
+            "trecho": "3 pacotes de 500g de pão de alho a 12,90 cada",
+            "operacao": null,
+            "unidade_conteudo": "g"
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M09": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Mercado Sul",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "contra",
+            "quantidade": 500.0,
+            "unidade": "g",
+            "preco": 4990,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": "kg",
+            "trecho": "500g de contra no Mercado Sul a 49,90 o kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M10": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado do zé",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 15.0,
+            "unidade": "kg",
+            "preco": 123456,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "15kg de picanha",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M11": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Sul",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha suina",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 6500,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de picanha suina no Sul por 65,00",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M12": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Sul",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha suinaaa",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 6500,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2 kg de picanha suinaaa no Sul por 65",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M13": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado A",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "vazio",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 9000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2 kg de vazio por 90 reais",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M14": {
+    "acao": "outra",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "costela bovina",
+            "quantidade": 3.0,
+            "unidade": "kg",
+            "preco": 6500,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "3kg de costela bovina por 65",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M15": {
+    "acao": "outra",
+    "pergunta": null,
+    "compras": [],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M16": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado sul",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "contra",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": null,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de contra no mercado sul a 40 o kg",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M17": {
+    "acao": "corrigir",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Mercado Sul",
+        "data": "2026-12-18",
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": 1,
+            "produto": "contra-filé",
+            "quantidade": 3.5,
+            "unidade": "kg",
+            "preco": null,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": "kg",
+            "trecho": "3,5kg",
+            "operacao": "trocar",
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M18": {
+    "acao": "completar",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": null,
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "contra-filé",
+            "quantidade": 1.0,
+            "unidade": "kg",
+            "preco": 4000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "1 kg de contra la",
+            "operacao": "adicionar",
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M19": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "nacional",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "alcatra",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 9800,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2 kg de alcatra por 98",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      },
+      {
+        "local": "zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "linguiça",
+            "quantidade": 1.0,
+            "unidade": "kg",
+            "preco": 2500,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "1 kg de linguiça por 25",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M20": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "super bom",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "fraldinha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": null,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de fraldinha no super bom por 45,9o o quilo",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M21": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Nacional",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "costela temperada",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 7000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de costela temperada por 70",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M22": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 8000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de picanha",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M23": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado x",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "coração de galinha",
+            "quantidade": 0.5,
+            "unidade": "kg",
+            "preco": 1500,
+            "base": "medida",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "meio quilo de coração de galinha a 30 o quilo",
+            "operacao": null,
+            "unidade_conteudo": null
+          },
+          {
+            "linha": null,
+            "produto": "carvão",
+            "quantidade": 1.0,
+            "unidade": "saco",
+            "preco": 2000,
+            "base": "item",
+            "conteudo": 5.0,
+            "cotacao": null,
+            "trecho": "um saco de carvão de 5kg por 20",
+            "operacao": null,
+            "unidade_conteudo": "kg"
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "M24": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "MERCADO SUL",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "pi canha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 12000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2 kg de pi canha por 120,00",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R01": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "pão de alho",
+            "quantidade": 3.0,
+            "unidade": "pacote",
+            "preco": 1290,
+            "base": "unidade",
+            "conteudo": 500.0,
+            "cotacao": null,
+            "trecho": "3 pacotes de 500g de pão de alho a 12,90 cada",
+            "operacao": null,
+            "unidade_conteudo": "g"
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R02": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "pão de alho",
+            "quantidade": 3.0,
+            "unidade": "pacote",
+            "preco": 1290,
+            "base": "unidade",
+            "conteudo": 500.0,
+            "cotacao": null,
+            "trecho": "3 pacotes de 500g de pão de alho a 12,90 cada",
+            "operacao": null,
+            "unidade_conteudo": "g"
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R03": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "pão de alho",
+            "quantidade": 3.0,
+            "unidade": "pacote",
+            "preco": 1290,
+            "base": "unidade",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "3 pacotes de pão de alho a 12,90 cada",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": null,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R04": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "NO ZAFFARI",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "PÃO DE ALHO",
+            "quantidade": 3.0,
+            "unidade": "pacote",
+            "preco": 1290,
+            "base": "unidade",
+            "conteudo": 500.0,
+            "cotacao": null,
+            "trecho": "3 PCT PÃO DE ALHO 500G R$12,90 CADA",
+            "operacao": null,
+            "unidade_conteudo": "g"
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R05": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado do zé",
+        "data": null,
+        "total_informado": 123456,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 15.0,
+            "unidade": "kg",
+            "preco": 123456,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "15kg de picanha",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R06": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "mercado do zé",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 15.0,
+            "unidade": "kg",
+            "preco": 123456,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "15kg de picanha",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  },
+  "R07": {
+    "acao": "nova",
+    "pergunta": null,
+    "compras": [
+      {
+        "local": "Zaffari",
+        "data": null,
+        "total_informado": null,
+        "itens": [
+          {
+            "linha": null,
+            "produto": "picanha",
+            "quantidade": 2.0,
+            "unidade": "kg",
+            "preco": 8000,
+            "base": "item",
+            "conteudo": null,
+            "cotacao": null,
+            "trecho": "2kg de picanha no Zaffari 80",
+            "operacao": null,
+            "unidade_conteudo": null
+          }
+        ],
+        "alvo": 1,
+        "evidencia_total": null
+      }
+    ],
+    "total_conjunto": null,
+    "evidencia_total": null
+  }
+}

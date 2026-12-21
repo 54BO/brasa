@@ -5,53 +5,69 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::time::Duration;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum Acao {
     Nova,
     Completar,
     Corrigir,
-    Cancelar,
-    Desfazer,
     Outra,
 }
-
-#[derive(Deserialize)]
+#[derive(Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
 pub struct Leitura {
     pub acao: Acao,
     pub pergunta: Option<String>,
-    pub compra: Option<Compra>,
+    #[serde(default)]
+    pub compras: Vec<Compra>,
+    pub total_conjunto: Option<i64>,
+    pub evidencia_total: Option<String>,
 }
-
-fn schema(rascunho: bool) -> Value {
-    let acoes = if rascunho {
-        json!(["completar", "cancelar", "outra"])
-    } else {
-        json!(["nova", "corrigir", "desfazer", "outra"])
+fn objeto(p: Value) -> Value {
+    json!({"type":"object","additionalProperties":false,"required":p.as_object().unwrap().keys().collect::<Vec<_>>(),"properties":p})
+}
+pub fn schema() -> Value {
+    let t = json!({"type":["string","null"]});
+    let n = json!({"type":["integer","null"]});
+    let q = json!({"type":["number","null"]});
+    let item = objeto(
+        json!({"linha":n,"produto":t,"quantidade":q,"unidade":t,"conteudo":q,"unidade_conteudo":t,
+        "preco":n,"base":{"type":["string","null"],"enum":["unidade","medida","item","incerta",null]},
+        "cotacao":t,"trecho":{"type":"string"},
+        "operacao":{"type":["string","null"],"enum":["adicionar","remover","trocar",null]}}),
+    );
+    let compra = objeto(
+        json!({"alvo":n,"local":t,"data":t,"total_informado":n,"evidencia_total":t,"itens":{"type":"array","items":item}}),
+    );
+    objeto(
+        json!({"acao":{"type":"string","enum":["nova","completar","corrigir","outra"]},"pergunta":t,
+        "compras":{"type":"array","items":compra},"total_conjunto":n,"evidencia_total":t}),
+    )
+}
+fn formato(v: &Value, s: &Value) -> bool {
+    if let Some(p) = s["properties"].as_object() {
+        return v.as_object().is_some_and(|o| {
+            o.len() == p.len()
+                && p.iter()
+                    .all(|(k, f)| o.get(k).is_some_and(|x| formato(x, f)))
+        });
+    }
+    if s["type"] == "array" {
+        return v
+            .as_array()
+            .is_some_and(|a| a.iter().all(|v| formato(v, &s["items"])));
+    }
+    let tipo = |t: &Value| match t.as_str() {
+        Some("string") => v.is_string(),
+        Some("null") => v.is_null(),
+        Some("number") => v.is_number(),
+        Some("integer") => v.is_i64() || v.is_u64(),
+        _ => false,
     };
-    let texto = json!({"type":["string","null"]});
-    let dinheiro = json!({"type":["integer","null"]});
-    json!({
-        "type":"object","additionalProperties":false,
-        "required":["acao","pergunta","compra"],
-        "properties":{
-            "acao":{"type":"string","enum":acoes},
-            "pergunta":texto,
-            "compra":{"type":["object","null"],"additionalProperties":false,
-                "required":["local","data","total_informado","itens"],
-                "properties":{
-                    "local":texto,"data":texto,"total_informado":dinheiro,
-                    "itens":{"type":"array","items":{"type":"object","additionalProperties":false,
-                        "required":["produto","quantidade","unidade","preco","base"],
-                        "properties":{
-                            "produto":texto,"quantidade":{"type":["number","null"]},"unidade":texto,
-                            "preco":dinheiro,"base":{"type":["string","null"],"enum":["item","unidade","incerta",null]}
-                        }}}
-                }}
-        }
-    })
+    let tipos = &s["type"];
+    s["enum"].as_array().is_none_or(|a| a.contains(v))
+        && (tipo(tipos) || tipos.as_array().is_some_and(|a| a.iter().any(tipo)))
 }
-
 pub struct Groq {
     pub http: Client,
     pub chave: String,
@@ -59,47 +75,32 @@ pub struct Groq {
 }
 impl Groq {
     pub fn ler(&self, entrada: Value) -> Result<Leitura> {
-        let contexto = &entrada["contexto"];
-        let estado = if contexto["rascunho"].is_object() {
-            "Há um rascunho. Se a fala responder à pergunta anterior, a ação é completar. Preço falado como 'vinte e cinco e cinquenta o quilo' significa 2550 centavos por unidade kg. '60 a carne e 20 o gelo' informa totais por item (6000 e 2000 centavos). Preserve todos os itens e preencha a resposta. Se o usuário iniciar uma compra distinta use outra e não altere o rascunho."
-        } else if contexto["ultima"].is_object() {
-            "Há uma última compra salva. Uma retificação como 'eram quatro na verdade' é corrigir. Uma nova compra é independente."
-        } else {
-            "Não há compra anterior."
-        };
-        let mut mensagens = vec![
-            json!({"role":"system","content":format!("{}\nHoje: {}. {estado}",include_str!("instrucao.txt"),entrada["hoje"])}),
-        ];
-        if !contexto.is_null() {
-            mensagens.push(json!({"role":"assistant","content":contexto.to_string()}));
-        }
-        mensagens.push(json!({"role":"user","content":entrada["mensagem"]}));
-        let pedido=self.http.post(&self.url).bearer_auth(&self.chave)
+        let schema = schema();
+        let pedido = json!({
+            "model":"openai/gpt-oss-120b","reasoning_effort":"low","temperature":0,
+            "messages":[
+                {"role":"system","content":include_str!("instrucao.txt")},
+                {"role":"user","content":entrada.to_string()}
+            ],
+            "response_format":{"type":"json_schema","json_schema":{"name":"compras","strict":true,"schema":schema}}
+        });
+        let resposta: Value = self
+            .http
+            .post(&self.url)
+            .bearer_auth(&self.chave)
             .timeout(Duration::from_secs(12))
-            .json(&json!({
-                "model":"openai/gpt-oss-120b","reasoning_effort":"medium","temperature":0,
-                "messages":mensagens,
-                "response_format":{"type":"json_schema","json_schema":{"name":"compra","strict":true,"schema":schema(contexto["rascunho"].is_object())}}
-            }));
-        let mut http = pedido
-            .try_clone()
-            .ok_or_else(|| anyhow::anyhow!("Pedido inválido"))?
-            .send()?;
-        if http.status() == 400 {
-            let erro: Value = http.json()?;
-            let codigo = erro["error"]["code"].as_str().unwrap_or("");
-            if codigo != "json_validate_failed" {
-                #[cfg(test)]
-                eprintln!("Groq: {codigo}");
-                anyhow::bail!("Pedido rejeitado");
-            }
-            http = pedido.send()?;
+            .json(&pedido)
+            .send()?
+            .error_for_status()?
+            .json()?;
+        let e = &resposta["choices"][0];
+        ensure!(e["finish_reason"] == "stop" && e["message"]["refusal"].is_null());
+        let v: Value = serde_json::from_str(e["message"]["content"].as_str().unwrap_or(""))?;
+        ensure!(formato(&v, &schema));
+        #[cfg(test)]
+        if let Some(uso) = resposta["usage"]["total_tokens"].as_u64() {
+            eprintln!("tokens={uso}")
         }
-        let resposta: Value = http.error_for_status()?.json()?;
-        let escolha = &resposta["choices"][0];
-        ensure!(escolha["finish_reason"] == "stop");
-        Ok(serde_json::from_str(
-            escolha["message"]["content"].as_str().unwrap_or(""),
-        )?)
+        Ok(serde_json::from_value(v)?)
     }
 }

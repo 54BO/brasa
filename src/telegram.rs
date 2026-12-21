@@ -46,25 +46,41 @@ impl Bot {
             return Ok(());
         }
         let inicio = std::time::Instant::now();
+        let mut duracao_ia = Duration::ZERO;
+        let mut espera = Duration::ZERO;
         let resposta = if let Some(texto) = m["text"].as_str() {
             let mid = m["message_id"].as_i64().context("Mensagem inválida")?;
-            let hoje = data(m["date"].as_i64().context("Data ausente")?)?;
-            conversa::responder(db, id, mid, hoje, texto, |v| {
-                thread::scope(|scope| {
+            let ts = m["date"].as_i64().context("Data ausente")?;
+            conversa::receber(db, id, mid, data(ts)?, ts, texto, |v| {
+                let ia = std::time::Instant::now();
+                let resultado = thread::scope(|scope| {
                     scope.spawn(|| {
                         let _ = self.api("sendChatAction", json!({"chat_id":id,"action":"typing"}));
                     });
-                    self.ia.ler(v)
-                })
+                    let r = self.ia.ler(v);
+                    duracao_ia = ia.elapsed();
+                    r
+                });
+                espera = ia.elapsed() - duracao_ia;
+                resultado
             })?
         } else {
             "Por enquanto, me conte a compra por texto.".into()
         };
+        let envio = std::time::Instant::now();
+        let local = envio.duration_since(inicio) - duracao_ia - espera;
         self.api(
             "sendMessage",
             json!({"chat_id":id,"text":resposta,"link_preview_options":{"is_disabled":true}}),
         )?;
-        eprintln!("Resposta enviada em {} ms", inicio.elapsed().as_millis());
+        eprintln!(
+            "Local: {} µs; IA: {} ms; espera de digitação: {} ms; envio: {} ms; total: {} ms",
+            local.as_micros(),
+            duracao_ia.as_millis(),
+            espera.as_millis(),
+            envio.elapsed().as_millis(),
+            inicio.elapsed().as_millis()
+        );
         Ok(())
     }
 

@@ -1,0 +1,191 @@
+{
+  "nova": {
+    "caso": "A01",
+    "turno": 1,
+    "mensagem": "Armazém Azul: 3 kg de gelo por 16",
+    "proposta": {
+      "acao": "nova",
+      "compras": [
+        {
+          "local": "Armazém Azul",
+          "itens": [
+            {
+              "trecho": "Armazém Azul: 3 kg de gelo por 16",
+              "produto": "gelo",
+              "quantidade": 3,
+              "unidade": "kg",
+              "preco": 1600,
+              "base": "item",
+              "cotacao": null,
+              "conteudo": null,
+              "unidade_conteudo": null,
+              "anterior": null,
+              "destino": null,
+              "operacao": null,
+              "subtotal": null,
+              "evidencia_subtotal": null,
+              "linha": null
+            }
+          ],
+          "alvo": null,
+          "total_informado": null,
+          "data": null,
+          "evidencia_total": null
+        }
+      ],
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": null,
+      "consulta": {
+        "escopo": null,
+        "produto": null,
+        "local": null,
+        "linha": null
+      }
+    }
+  },
+  "completar": {
+    "caso": "I02",
+    "turno": 2,
+    "mensagem": "Foi 89 o quilo, mas na verdade eram 3 e meio.",
+    "proposta": {
+      "acao": "completar",
+      "compras": [
+        {
+          "local": null,
+          "itens": [
+            {
+              "trecho": "Foi 89 o quilo, mas na verdade eram 3 e meio.",
+              "produto": null,
+              "quantidade": 3.5,
+              "unidade": null,
+              "preco": 8900,
+              "base": "medida",
+              "cotacao": "kg",
+              "conteudo": null,
+              "unidade_conteudo": null,
+              "anterior": null,
+              "destino": null,
+              "operacao": null,
+              "subtotal": null,
+              "evidencia_subtotal": null,
+              "linha": 1
+            }
+          ],
+          "alvo": 1,
+          "total_informado": null,
+          "data": null,
+          "evidencia_total": null
+        }
+      ],
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": null,
+      "consulta": {
+        "escopo": null,
+        "produto": null,
+        "local": null,
+        "linha": null
+      }
+    }
+  },
+  "corrigir": {
+    "caso": "C01",
+    "turno": 2,
+    "mensagem": "a primeira eram 4 kg",
+    "proposta": {
+      "acao": "corrigir",
+      "compras": [
+        {
+          "local": null,
+          "itens": [
+            {
+              "trecho": "a primeira eram 4 kg",
+              "produto": null,
+              "quantidade": 4,
+              "unidade": null,
+              "preco": null,
+              "base": null,
+              "cotacao": null,
+              "conteudo": null,
+              "unidade_conteudo": null,
+              "anterior": null,
+              "destino": null,
+              "operacao": null,
+              "subtotal": null,
+              "evidencia_subtotal": null,
+              "linha": 1
+            }
+          ],
+          "alvo": 1,
+          "total_informado": null,
+          "data": null,
+          "evidencia_total": null
+        }
+      ],
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": null,
+      "consulta": {
+        "escopo": null,
+        "produto": null,
+        "local": null,
+        "linha": null
+      }
+    }
+  },
+  "consultar": {
+    "caso": "H03",
+    "turno": 2,
+    "mensagem": "quanto ficou no Bom?",
+    "proposta": {
+      "acao": "consultar",
+      "compras": [],
+      "consulta": {
+        "escopo": "loja",
+        "produto": null,
+        "local": "Bom",
+        "linha": null
+      },
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": null
+    }
+  },
+  "esclarecer": {
+    "caso": "CON070",
+    "turno": 2,
+    "mensagem": "Bah, acho que deu uns 3 kg",
+    "proposta": {
+      "acao": "esclarecer",
+      "compras": [],
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": "incerteza",
+      "consulta": {
+        "escopo": null,
+        "produto": null,
+        "local": null,
+        "linha": null
+      }
+    }
+  },
+  "outra": {
+    "caso": "E01",
+    "turno": 1,
+    "mensagem": "Vou comprar 10 kg de costela amanhã",
+    "proposta": {
+      "acao": "outra",
+      "compras": [],
+      "total_conjunto": null,
+      "evidencia_total": null,
+      "duvida": null,
+      "consulta": {
+        "escopo": null,
+        "produto": null,
+        "local": null,
+        "linha": null
+      }
+    }
+  }
+}

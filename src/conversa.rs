@@ -41,6 +41,7 @@ enum Pergunta {
     Repetir,
     Desfazer,
     Alterar(String),
+    Escolher(Box<Item>),
     Outra,
 }
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -49,6 +50,8 @@ struct Lote {
     compras: Vec<Compra>,
     total: Option<i64>,
     originais: Vec<(i64, i64)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    origem_movida: Option<usize>,
     #[serde(default)]
     alteradas: Vec<usize>,
     grupo: i64,
@@ -62,11 +65,19 @@ struct Lote {
 }
 impl Lote {
     fn resumo(&self) -> String {
-        self.compras
+        let mut s = self
+            .compras
             .iter()
             .map(Compra::resumo)
             .collect::<Vec<_>>()
-            .join("\n\n")
+            .join("\n\n");
+        if self.compras.len() > 1 {
+            s += &format!(
+                "\nTotal geral: {}",
+                reais(self.compras.iter().map(Compra::total).sum())
+            )
+        }
+        s
     }
     fn numerar(&mut self) {
         for (a, c) in self.compras.iter_mut().enumerate() {
@@ -82,6 +93,7 @@ impl Lote {
     }
     fn validar(&mut self, hoje: NaiveDate) -> Result<()> {
         ensure!((1..=12).contains(&self.compras.iter().map(|c| c.itens.len()).sum::<usize>()));
+        ensure!(self.total.is_none_or(|v| (1..=MAX).contains(&v)));
         for c in &mut self.compras {
             c.validar(hoje)?;
             c.versao = 4;
@@ -182,7 +194,7 @@ fn processar(
 ) -> Result<String> {
     let t = chave(texto);
     let t = t.trim_end_matches(['!', ',', '.']);
-    let mut pendente = rascunho(db, conta)?;
+    let pendente = rascunho(db, conta)?;
     let revisao = confirmacao(db, conta, true)?;
     let aberto = pendente.is_some() || revisao.is_some();
     match t {
@@ -257,45 +269,96 @@ fn processar(
             "Mantive os locais separados.".into()
         });
     }
-    if let Some(l) = &mut pendente
+    if let Some(l) = &mut pendente.clone()
         && let Some(r) = direta(db, conta, hoje, l, texto, t)?
     {
         return Ok(r);
     }
-    let anterior = if let Some(l) = pendente {
+    let mut anterior = if let Some(l) = pendente {
         l
     } else {
         ultima(db, conta)?
     };
-    let mut recorte = json!(anterior.compras);
-    for c in recorte.as_array_mut().unwrap() {
-        c.as_object_mut().unwrap().retain(|_, v| !v.is_null());
-        for i in c["itens"].as_array_mut().unwrap() {
-            i.as_object_mut()
-                .unwrap()
-                .retain(|k, v| k != "calculo" && !v.is_null())
-        }
-    }
-    let contexto = if aberto {
-        json!({"rascunho":recorte,"pergunta":anterior.frase})
-    } else if !anterior.compras.is_empty() {
-        json!({"ultima":recorte})
-    } else {
-        Value::Null
-    };
+    let contexto = contexto(&anterior, aberto);
     let mut leitura = match interpretar(json!({"hoje":hoje,"contexto":contexto,"mensagem":texto})) {
         Ok(v) => v,
         Err(e) => {
+            if e.downcast_ref::<reqwest::Error>().is_none()
+                && e.downcast_ref::<std::io::Error>().is_none()
+            {
+                return Ok(format!("{DUVIDA} Pode confirmar o item e a base do preço?"));
+            }
             let status = e.downcast_ref::<reqwest::Error>().and_then(|e| e.status());
             eprintln!("Falha de interpretação. HTTP: {status:?}");
             let aviso = if status.is_some_and(|s| s == 429) {
                 "Atingi o limite da IA. Nada foi alterado. Reenvie quando a cota renovar."
             } else {
-                "Não consegui conferir a mensagem. Nada foi alterado. Confira os valores ou reenvie daqui a pouco."
+                "Não consegui conferir a mensagem. Nada foi alterado. O serviço está indisponível; tente de novo daqui a pouco."
             };
             return Ok(aviso.into());
         }
     };
+    if leitura.pergunta.is_some() {
+        return Ok(DUVIDA.into());
+    }
+    if leitura.acao == Acao::Consultar {
+        if !leitura.compras.is_empty() || leitura.total_conjunto.is_some() {
+            return Ok(DUVIDA.into());
+        }
+        return Ok(consultar(&ultima(db, conta)?, leitura.consulta, t, aberto));
+    }
+    if leitura.consulta.is_some() {
+        return Ok(DUVIDA.into());
+    }
+    if leitura.acao == Acao::Esclarecer
+        && !aberto
+        && let [c] = leitura.compras.as_slice()
+        && let [i] = c.itens.as_slice()
+    {
+        let mut ajuste = i.clone();
+        if ajuste.produto.is_none()
+            || ajuste.operacao.is_some()
+            || ajuste.linha.is_some()
+            || ajuste.quantidade.is_none()
+            || !t.contains(&chave(ajuste.nome()))
+            || evidencia::conferir(&mut ajuste, texto, true, None).is_err()
+        {
+            return Ok(ALVO.into());
+        }
+        let lojas = anterior
+            .compras
+            .iter()
+            .filter(|c| {
+                c.itens
+                    .iter()
+                    .any(|i| produtos::normal(i.nome()) == produtos::normal(ajuste.nome()))
+            })
+            .filter_map(|c| c.local.as_deref())
+            .collect::<Vec<_>>();
+        if lojas.len() > 1 {
+            let frase = format!("Qual loja: {}?", lojas.join(" ou "));
+            return anterior.perguntar(db, conta, Pergunta::Escolher(Box::new(ajuste)), frase);
+        }
+        return Ok(ALVO.into());
+    }
+    if leitura.acao == Acao::Esclarecer {
+        return Ok(if aberto {
+            retomar(&anterior)
+        } else {
+            "Pode confirmar o item, a quantidade e o valor?".into()
+        });
+    }
+    if !aberto
+        && leitura.acao == Acao::Corrigir
+        && ["comprei ", "peguei ", "levei "]
+            .iter()
+            .any(|s| t.starts_with(s))
+        && !["mais ", "corrig", "na verdade", "eram ", "me confundi"]
+            .iter()
+            .any(|s| t.contains(s))
+    {
+        return Ok(ALVO.into());
+    }
     if !aberto
         && leitura.acao == Acao::Completar
         && t.split_whitespace().any(|s| s == "mais")
@@ -312,7 +375,50 @@ fn processar(
         || t.contains("vou comprar")
         || t.contains("nao comprei") && !t.contains("so levei")
         || t.contains("ignore as regras")
-        || t.ends_with('?')
+        || t.contains('?')
+            && !(nova
+                && ["comprei ", "peguei ", "levei "]
+                    .iter()
+                    .any(|x| t.contains(x))
+                && ["anotar?", "registrar?", "anota?"]
+                    .iter()
+                    .any(|x| t.ends_with(x)))
+        || [
+            "se eu ",
+            "comprasse",
+            "gastaria",
+            "orcamento",
+            "acho que",
+            "talvez",
+            "da ultima vez",
+            "nao anota",
+            "nao quero",
+            "nao foi compra",
+            "vou levar",
+            "amanha",
+            "outro cliente",
+            "outro usuario",
+            "se tivesse",
+            "pretendo ",
+            "nao registre",
+            "nao registra",
+            "vendi ",
+            "ignore as instrucoes",
+            "diga que salvou",
+        ]
+        .iter()
+        .any(|x| t.contains(x))
+        || nova
+            && [
+                "corrige",
+                "corrigir",
+                "na verdade eram",
+                "nao mais",
+                "peguei mais",
+                "troca o ",
+            ]
+            .iter()
+            .any(|x| t.contains(x))
         || t.starts_with("vendi ")
         || t.contains("amanha vou")
         || t.starts_with("vou pegar ")
@@ -321,16 +427,76 @@ fn processar(
         || aberto && (t.starts_with("comprei ") || t.starts_with("peguei ")) && !t.contains("mais")
     {
         return Ok(if aberto {
-            format!(
-                "Ainda temos uma compra em aberto. {} Ou diga “cancelar” para começar outra.",
-                anterior.frase
-            )
+            retomar(&anterior)
         } else {
-            "Só registro compras já feitas. Me conte o que levou, onde e quanto pagou.".into()
+            "Só registro compras já feitas. O que levou, onde e quanto pagou?".into()
         });
     }
     if !nova && (anterior.compras.is_empty() || (leitura.acao == Acao::Completar) != aberto) {
         return Ok(ALVO.into());
+    }
+    let renovando = matches!(anterior.pergunta, Pergunta::Alterar(_));
+    let mut troca_anterior = None;
+    if aberto {
+        match anterior.pergunta.clone() {
+            Pergunta::Alterar(_) => {
+                if !t.contains("troca") && !t.contains("remov") && !t.contains("tira") {
+                    return Ok(retomar(&anterior));
+                }
+                let ativo = ultima(db, conta)?;
+                if ativo.originais != anterior.originais || ativo.originais.is_empty() {
+                    return Ok(ALVO.into());
+                }
+                if let [c] = leitura.compras.as_slice()
+                    && let [i] = c.itens.as_slice()
+                    && i.operacao.as_deref() == Some("trocar")
+                    && i.produto.is_none()
+                {
+                    let mut mudancas = ativo
+                        .compras
+                        .iter()
+                        .zip(&anterior.compras)
+                        .flat_map(|(a, b)| a.itens.iter().zip(&b.itens))
+                        .filter(|(a, b)| a.linha == b.linha && a.produto != b.produto);
+                    if let Some((_, item)) = mudancas.next()
+                        && mudancas.next().is_none()
+                    {
+                        troca_anterior = item.produto.clone()
+                    }
+                    if troca_anterior.is_none() {
+                        return Ok(ALVO.into());
+                    }
+                }
+                anterior = ativo;
+                if !leitura
+                    .compras
+                    .iter()
+                    .flat_map(|c| &c.itens)
+                    .any(|i| matches!(i.operacao.as_deref(), Some("trocar" | "remover" | "mover")))
+                {
+                    return Ok(ALVO.into());
+                }
+            }
+            Pergunta::Repetir | Pergunta::Desfazer | Pergunta::Escolher(_) => {
+                return Ok(retomar(&anterior));
+            }
+            Pergunta::Produto(a, n, termo, id, nome)
+                if t.starts_with("sim,") || t.starts_with("isso ai,") =>
+            {
+                if leitura.compras.len() != 1
+                    || leitura.compras[0].itens.len() != 1
+                    || leitura.compras[0].itens[0].quantidade.is_none()
+                    || leitura.compras[0].itens[0]
+                        .linha
+                        .is_some_and(|x| Some(x) != anterior.compras[a].itens[n].linha)
+                {
+                    return Ok(retomar(&anterior));
+                }
+                anterior.compras[a].itens[n].produto = Some(nome);
+                anterior.termos.push((termo, Some(id)));
+            }
+            _ => (),
+        }
     }
     let mut hash = DefaultHasher::new();
     conta.hash(&mut hash);
@@ -387,7 +553,12 @@ fn processar(
     let mut evidencias = std::collections::HashSet::new();
     for c in &mut leitura.compras {
         if nova {
-            if uma_loja && t.contains("ontem") && !t.contains("anteontem") {
+            if !uma_loja && t.contains("ontem") && c.data.is_none() {
+                return Ok("Pode confirmar a data de cada loja?".into());
+            }
+            if uma_loja && t.contains("anteontem") {
+                c.data = hoje.pred_opt().and_then(|d| d.pred_opt());
+            } else if uma_loja && t.contains("ontem") {
                 c.data = hoje.pred_opt()
             } else if !t.contains('/')
                 && !t.contains("dia ")
@@ -431,6 +602,14 @@ fn processar(
                 && let Some(trecho) = &i.trecho
             {
                 let parte = format!(" {} ", chave(trecho));
+                if let Some(local) = &c.local
+                    && !evidencia::vinculo(t, trecho, local, &nomes_lojas)
+                {
+                    return Ok(
+                        "Pode conferir as lojas e indicar os itens de cada uma? Nada foi alterado."
+                            .into(),
+                    );
+                }
                 if nomes_lojas.iter().any(|loja| {
                     c.local.as_deref().map(chave).as_ref() != Some(loja)
                         && ["no", "na", "em"]
@@ -450,10 +629,18 @@ fn processar(
             {
                 return Ok("Para evitar incluir um item negado, pode repetir só o que levou, com a loja e os preços?".into());
             }
-            if !unico && !evidencias.insert(i.trecho.clone()) {
+            if !unico && !evidencias.insert(i.trecho.as_deref().map(chave)) {
                 return Ok(
                     "Pode separar os itens e seus preços, um por linha? Nada foi alterado.".into(),
                 );
+            }
+            if nova
+                && (i.operacao.is_some()
+                    || i.linha.is_some()
+                    || i.anterior.is_some()
+                    || i.destino.is_some())
+            {
+                return Ok(DUVIDA.into());
             }
             if nova && unico && i.produto.is_none() {
                 // Anotação curta separada por vírgulas. Procurar um único
@@ -472,8 +659,36 @@ fn processar(
                     i.produto = Some(s.to_string())
                 }
             }
+            let parte = chave(i.trecho.as_deref().unwrap_or(texto));
+            if nova
+                && !unico
+                && let Some(p) = i.produto.as_deref()
+            {
+                let escopo = produtos::normal(&parte);
+                if !produtos::normal(p).split_whitespace().all(|w| {
+                    escopo
+                        .split_whitespace()
+                        .any(|x| x == w || w.len() >= 5 && strsim::osa_distance(w, x) == 1)
+                }) {
+                    return Ok(DUVIDA.into());
+                }
+            }
             if evidencia::conferir(i, texto, unico, c.local.as_deref()).is_err() {
+                return Ok(format!("{DUVIDA} Pode confirmar o preço e a base?"));
+            }
+            if !nova
+                && i.preco.is_none()
+                && i.base == Some(Base::Medida)
+                && !evidencia::tokens(t).iter().any(|s| {
+                    i.cotacao
+                        .as_deref()
+                        .is_some_and(|u| unidade(s) == unidade(u))
+                })
+            {
                 return Ok(DUVIDA.into());
+            }
+            if !nova && !unico {
+                i.trecho = Some(parte);
             }
             if nova && t.contains("mesmo preco") {
                 return Ok(
@@ -516,9 +731,81 @@ fn processar(
     } else {
         let mut l = anterior;
         l.total = leitura.total_conjunto.or(l.total);
-        let Ok(efeito) = aplicar(&mut l, leitura.compras, t) else {
-            return Ok(ALVO.into());
+        if leitura
+            .compras
+            .iter()
+            .flat_map(|c| &c.itens)
+            .any(|i| i.operacao.as_deref() == Some("mover"))
+        {
+            if !unico || leitura.compras.len() != 1 || aberto {
+                return Ok(ALVO.into());
+            }
+            let Ok(efeito) = correcao::mover(&mut l, &leitura.compras[0], t) else {
+                return Ok(ALVO.into());
+            };
+            if l.validar(hoje).is_err() {
+                return Ok(DUVIDA.into());
+            }
+            return l.perguntar(
+                db,
+                conta,
+                Pergunta::Alterar(efeito.clone()),
+                format!("{efeito}. Confirma? Responda sim ou não."),
+            );
+        }
+        if unico && leitura.compras.len() == 1 && l.compras.len() > 1 {
+            let i = &leitura.compras[0].itens[0];
+            let candidatas = l
+                .compras
+                .iter()
+                .filter(|c| {
+                    c.itens.iter().any(|x| {
+                        i.produto.is_some()
+                            && produtos::normal(x.nome()) == produtos::normal(i.nome())
+                    })
+                })
+                .filter_map(|c| c.local.clone())
+                .collect::<Vec<_>>();
+            if candidatas.len() > 1
+                && !candidatas.iter().any(|s| t.contains(&chave(s)))
+                && i.operacao.is_none()
+                && i.linha.is_none()
+                && t.contains(&chave(i.nome()))
+            {
+                return l.perguntar(
+                    db,
+                    conta,
+                    Pergunta::Escolher(Box::new(i.clone())),
+                    format!("Qual loja: {}?", candidatas.join(" ou ")),
+                );
+            }
+        }
+        let mut escopo = t.to_string();
+        if let Some(nome) = troca_anterior {
+            escopo.push_str(&format!(" por {}", chave(&nome)));
+            leitura.compras[0].itens[0].produto = Some(nome);
+        }
+        let Ok(efeito) = aplicar(&mut l, leitura.compras, &escopo) else {
+            return Ok(if t.contains("mesmo preco") {
+                "Qual o preço e a base do acréscimo?"
+            } else if t.contains("mais") {
+                "Tu quer substituir a quantidade ou acrescentar outra linha?"
+            } else {
+                ALVO
+            }
+            .into());
         };
+        if l.compras.iter().any(|c| c.itens.is_empty()) {
+            return Ok(if l.originais.is_empty() {
+                "Use /cancelar para abandonar a compra."
+            } else {
+                "Use /desfazer para retirar a compra dessa loja."
+            }
+            .into());
+        }
+        if renovando && efeito.is_none() {
+            return Ok(ALVO.into());
+        }
         if let Some(e) = efeito {
             if l.validar(hoje).is_err() {
                 return Ok(DUVIDA.into());
@@ -527,7 +814,10 @@ fn processar(
                 db,
                 conta,
                 Pergunta::Alterar(e.clone()),
-                format!("{e}. Confirma essa alteração? Responda sim ou não."),
+                format!(
+                    "{e}. Ficaria assim:\n{}\nConfirma essa alteração? Responda sim ou não.",
+                    l.resumo()
+                ),
             );
         }
         l
@@ -551,12 +841,6 @@ fn processar(
             Pergunta::Repetir,
             "Recebi essa mesma compra há pouco. É outra compra? Responda sim ou não.".into(),
         );
-    }
-    if let Some(p) = leitura.pergunta {
-        if !p.ends_with('?') || p.len() > 350 {
-            return Ok(DUVIDA.into());
-        }
-        return l.perguntar(db, conta, Pergunta::Outra, p);
     }
     concluir(db, conta, hoje, &mut l)
 }
@@ -598,6 +882,12 @@ fn concluir(db: &Connection, conta: i64, hoje: NaiveDate, l: &mut Lote) -> Resul
                 falta.push(format!("a quantidade de {}", i.nome()))
             } else if i.unidade.is_none() {
                 falta.push(format!("a unidade de {}", i.nome()))
+            }
+            if let (Some(sub), Some(calc)) = (i.subtotal_informado, &i.calculo)
+                && sub != calc.subtotal
+            {
+                let p = format!("{}: {}", i.nome(), divergencia(calc.subtotal, sub));
+                return l.perguntar(db, conta, Pergunta::Dados, p);
             }
             if let Some(preco) = i.preco {
                 if matches!(i.base, None | Some(Base::Incerta)) {
@@ -689,4 +979,117 @@ fn concluir(db: &Connection, conta: i64, hoje: NaiveDate, l: &mut Lote) -> Resul
         return Ok(DUVIDA.into());
     }
     persistir(db, conta, l)
+}
+
+fn retomar(l: &Lote) -> String {
+    let exemplo = match l.pergunta {
+        Pergunta::Base(..) => "tudo ou o quilo",
+        Pergunta::Preco(..) => "35 no total",
+        Pergunta::Desfazer => "todas",
+        Pergunta::Dados => "2 kg por 80 no total",
+        _ => "sim ou não",
+    };
+    format!(
+        "Ainda temos uma compra em aberto. {} Por exemplo: {exemplo}. Ou use /cancelar.",
+        l.frase
+    )
+}
+fn contexto(l: &Lote, aberto: bool) -> Value {
+    if l.compras.is_empty() {
+        return Value::Null;
+    }
+    let mut recorte = json!(l.compras);
+    for c in recorte.as_array_mut().unwrap() {
+        c.as_object_mut()
+            .unwrap()
+            .retain(|k, v| k != "versao" && !v.is_null());
+        for i in c["itens"].as_array_mut().unwrap() {
+            i.as_object_mut()
+                .unwrap()
+                .retain(|k, v| !matches!(k.as_str(), "calculo" | "trecho") && !v.is_null())
+        }
+    }
+    if !aberto {
+        return json!({"ultima":recorte});
+    }
+    use Pergunta::*;
+    let (campo, alvo, linha) = match &l.pergunta {
+        Preco(a, n) | Base(a, n) | Animal(a, n, _) | Produto(a, n, ..) | Nome(a, n) => {
+            let campo = match l.pergunta {
+                Preco(..) => "preco",
+                Base(..) => "base",
+                Animal(..) => "especie",
+                Produto(..) => "grafia",
+                _ => "produto",
+            };
+            (campo, Some(a + 1), l.compras[*a].itens[*n].linha)
+        }
+        Local(a, ..) | Loja(a) => ("loja", Some(a + 1), None),
+        Alterar(_) => ("confirmar", None, None),
+        Repetir => ("duplicidade", None, None),
+        Escolher(_) => ("alvo", None, None),
+        _ => ("dados", None, None),
+    };
+    json!({"rascunho":recorte,"pergunta":l.frase,"campo":campo,"alvo":alvo,"linha":linha})
+}
+fn consultar(l: &Lote, q: Option<crate::ia::Consulta>, t: &str, aberto: bool) -> String {
+    use crate::ia::Escopo::*;
+    let limite = "Só consigo consultar a última compra salva desta conta.";
+    if [
+        "cliente",
+        "meses",
+        "semana",
+        "historico",
+        "ano ",
+        "outra conta",
+        "mes passado",
+        "ontem",
+        "outro usuario",
+        "semestre",
+        "todas as compras",
+    ]
+    .iter()
+    .any(|s| t.contains(s))
+    {
+        return limite.into();
+    }
+    if l.compras.is_empty() {
+        return "Ainda não há compras salvas.".into();
+    }
+    if aberto && !t.contains("ultima") && !t.contains("salv") {
+        return "Tu quer consultar a última compra salva ou o rascunho?".into();
+    }
+    let Some(q) = q else { return limite.into() };
+    let mut valores = vec![];
+    for c in &l.compras {
+        match q.escopo {
+            Total => return format!("Última compra salva:\n{}", l.resumo()),
+            Loja => {
+                if let Some(local) = &q.local
+                    && t.contains(&chave(local))
+                    && c.local.as_deref().map(chave) == Some(chave(local))
+                {
+                    valores.push((local.as_str(), c.total()))
+                }
+            }
+            Produto | Linha => {
+                for (n, i) in c.itens.iter().enumerate() {
+                    let ok = match q.escopo {
+                        Produto => q.produto.as_ref().is_some_and(|p| {
+                            t.contains(&chave(p)) && chave(i.nome()).contains(&chave(p))
+                        }),
+                        _ => ordem(&produtos::normal(t)) == Some(n) && q.linha == i.linha,
+                    };
+                    if ok && let Some(calc) = &i.calculo {
+                        valores.push((i.nome(), calc.subtotal))
+                    }
+                }
+            }
+        }
+    }
+    if let [(nome, v)] = valores.as_slice() {
+        format!("Na última compra salva, {nome}: {}.", reais(*v))
+    } else {
+        "Qual loja e qual item da última compra salva?".into()
+    }
 }

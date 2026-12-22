@@ -6,18 +6,26 @@ Piloto em Rust para Telegram. [Especificação original](SPEC.md) · [Marco v0.4
 
 ## Testar
 
+### Comparação das versões v0.4.0, v0.4.1 e v0.5.0
+
+Use `umask 077` e `python3 docs/v0.5.0/validar.py` para o [comparativo offline](docs/v0.5.0/RESULTADOS.md). Requer Python 3, Git com a revisão base disponível, tar e cache do Cargo. O script imprime a pasta privada de saída; preserve a matriz e remova somente os arquivos temporários desse ensaio quando terminar. Não carrega `.env`. Os testes HTTP usam loopback. `--terminal` usa a Groq e fica fora deste procedimento.
+
+O esquema SQLite continua em 4. A abertura verifica pendências em transação; em caso de falha, preserve o banco, WAL e versão do executável. Ensaie a restauração em diretório limpo com a API SQLite de backup, confira `integrity_check`, `foreign_key_check`, compras, itens, totais, associações e pendências. Não use o executável antigo em rascunhos novos. Qualquer reversão exige binário e backup compatíveis e reconciliação de gravações posteriores.
+
+### Instalação da v0.5.0
+
 No Linux, use Rust estável recente (testado com 1.100.1), Cargo, pkg-config e bibliotecas de desenvolvimento do OpenSSL e SQLite ≥ 3.38 com JSON. Execute na pasta do projeto:
 
 ```sh
 cd ~/Projects/brasa
 cargo test --locked
-cargo build --locked --release --target-dir target/v040
+cargo build --locked --release --target-dir target/v050
 ```
 
 Crie o `.env` com `install -m 600 .env.example .env` **apenas se ainda não existir**. Variáveis do processo têm prioridade. Não compartilhe as chaves.
 
 1. Crie uma [chave Groq](https://console.groq.com/keys) em conta Free. Confira a [cota](https://console.groq.com/settings/limits) e habilite Zero Data Retention nos controles de dados antes de usar compras reais. Preencha `GROQ_API_KEY`.
-2. Rode `./target/v040/release/brasa --terminal`. Cada linha simula uma mensagem e mostra o tempo de processamento. O banco em memória desaparece ao sair com Ctrl+D. Os textos livres vão à Groq.
+2. Rode `./target/v050/release/brasa --terminal`. Cada linha simula uma mensagem e mostra o tempo de processamento. O banco em memória desaparece ao sair com Ctrl+D. Os textos livres vão à Groq.
 3. Apenas com autorização e cota Free: `cargo test --locked matriz_real -- --ignored --nocapture` envia até 31 mensagens fictícias à Groq sem Telegram, com intervalo de 18 s, uma tentativa por mensagem. `BRASA_DIAGNOSTICO=1` restringe a M01 e M19. A saída inclui os dados fictícios extraídos, resumos e linhas para conferir com [ACEITE.md](docs/v0.4.0/ACEITE.md); o término do teste não atesta a interpretação. `portugues_real` continua disponível à parte, com oito mensagens. Não execute as duas suítes externas em paralelo.
 4. Para Telegram, use `/newbot` no [BotFather](https://t.me/BotFather). Coloque o token em `TELEGRAM_BOT_TOKEN`. Preencha `TELEGRAM_ALLOWED_IDS` com IDs numéricos positivos separados por vírgula, sem `@`. Para descobrir o seu ID, envie uma mensagem privada ao bot novo, com o processo parado, e consulte `getUpdates` pelo terminal:
 
@@ -31,7 +39,7 @@ Confirme a identidade de cada conta antes de liberar. Atualizações pendentes p
 
 ```sh
 umask 077
-./target/v040/release/brasa
+./target/v050/release/brasa
 ```
 
 Abra a conversa privada e envie `/start`. Ctrl+C encerra. O bot precisa continuar rodando e ter internet. Mensagens editadas não são processadas; envie a correção em nova mensagem.
@@ -41,7 +49,7 @@ Abra a conversa privada e envie `/start`. Ctrl+C encerra. O bot precisa continua
 Para uma instalação nova em `~/Projects/brasa`, após configurar o `.env` e encerrar o processo manual, use o [serviço systemd](deploy/brasa.service):
 
 ```sh
-install -Dm700 target/v040/release/brasa ~/.local/share/brasa/bin/brasa-v0.4.0
+install -Dm700 target/v050/release/brasa ~/.local/share/brasa/bin/brasa-v0.5.0
 install -Dm644 deploy/brasa.service ~/.config/systemd/user/brasa.service
 systemctl --user daemon-reload
 systemctl --user enable --now brasa.service
@@ -54,7 +62,7 @@ O serviço inicia com o gerenciador de serviços do usuário e reinicia em caso 
 
 - “Peguei 3 pacotes de 500 g de pão de alho no Zaffari a 12,90 cada.” O resumo mostra R$ 38,70, 1,5 kg e R$ 25,80/kg. Se informar só “2 kg de picanha 80”, responda “tudo” ou “o quilo”. Para dois itens com um total conjunto, informe os preços na ordem, por exemplo “90 e 30”.
 - Pode enviar até 12 itens no conjunto. Inclua o nome da loja em cada parte. Se houver uma dúvida, o conjunto aguarda a resposta. `/ultima` consulta o último conjunto ativo mesmo durante uma pendência.
-- Para corrigir, indique a loja e o item: “no Nacional eram 3 kg de alcatra”. Se for acréscimo, diga “mais”. Uma troca ou remoção exige confirmação. `/cancelar` abandona a pendência. `/desfazer` marca a última compra como desfeita; com várias lojas, escolha uma ou responda “todas”.
+- Para corrigir, indique a loja e o item: “no Nacional eram 3 kg de alcatra”. Para acrescentar, informe a operação, quantidade e preço: “peguei mais 1 kg de alcatra por 50”. Uma troca ou remoção exige confirmação. `/cancelar` abandona a pendência. `/desfazer` marca a última compra como desfeita; com várias lojas, escolha uma ou responda “todas”.
 - `👍` sozinho confirma grafia. Para ações sensíveis responda por texto. Ao recusar uma grafia sem indicar alternativa, fica a forma literal. A escolha só é aprendida quando a compra é concluída.
 - Consulte `/ultima` se a conexão cair. Uma mensagem repetida com o mesmo ID recupera a resposta anterior. Repetição literal de uma nova compra em até dois minutos com outro ID pede confirmação. Depois disso pode gerar outro registro.
 

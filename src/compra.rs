@@ -87,6 +87,12 @@ pub struct Item {
     pub trecho: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operacao: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destino: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anterior: Option<Quantidade>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtotal_informado: Option<i64>,
     pub calculo: Option<Calculo>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -180,7 +186,7 @@ impl Compra {
         };
         ensure!(valor(self.total_informado) && texto(&self.local, 80));
         for i in &mut self.itens {
-            ensure!(texto(&i.produto, 70) && valor(i.preco));
+            ensure!(texto(&i.produto, 70) && valor(i.preco) && valor(i.subtotal_informado));
             for u in [&mut i.unidade, &mut i.medida, &mut i.cotacao] {
                 ensure!(texto(u, 18));
                 if let Some(s) = u {

@@ -42,7 +42,11 @@ impl Bot {
         let Some(id) = m["chat"]["id"].as_i64() else {
             return Ok(());
         };
-        if m["chat"]["type"] != "private" || m["from"]["id"] != id || !self.ids.contains(&id) {
+        if m.get("edit_date").is_some()
+            || m["chat"]["type"] != "private"
+            || m["from"]["id"] != id
+            || !self.ids.contains(&id)
+        {
             return Ok(());
         }
         let inicio = std::time::Instant::now();

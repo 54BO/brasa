@@ -137,6 +137,89 @@ impl Groq {
     }
 }
 
+// Um único peso explícito sem valor permite pedir o preço. Não usar esta
+// normalização em correções, em lotes nem para aceitar uma proposta com dinheiro.
+fn normalizar_sem_preco(v: &mut Value, texto: &str) {
+    use crate::{compra, evidencia, locais::chave};
+    if v["acao"] != "nova"
+        || !(v["duvida"].is_null() || v["duvida"] == "valor")
+        || !v["total_conjunto"].is_null()
+        || v["compras"].as_array().unwrap().len() != 1
+    {
+        return;
+    }
+    let c = &v["compras"][0];
+    if !c["total_informado"].is_null()
+        || c["itens"].as_array().unwrap().len() != 1
+        || !(c["alvo"].is_null() || c["alvo"] == 1)
+    {
+        return;
+    }
+    let i = &c["itens"][0];
+    let (Some(produto), Some(unidade), Some(trecho)) = (
+        i["produto"].as_str(),
+        i["unidade"].as_str(),
+        i["trecho"].as_str(),
+    ) else {
+        return;
+    };
+    if !i["preco"].is_null()
+        || !i["subtotal"].is_null()
+        || !i["operacao"].is_null()
+        || !i["linha"].is_null()
+        || !i["conteudo"].is_null()
+        || !i["anterior"].is_null()
+        || !chave(texto).contains(&chave(produto))
+        || trecho.chars().count() > 600
+    {
+        return;
+    }
+    let tokens = evidencia::tokens(texto);
+    let mut numeros = tokens
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| s.starts_with(|x: char| x.is_ascii_digit()));
+    let Some((n, valor)) = numeros.next() else {
+        return;
+    };
+    let Some(u) = tokens.get(n + 1) else { return };
+    let medida = compra::unidade(u);
+    let Ok(q) = serde_json::from_value::<compra::Quantidade>(i["quantidade"].clone()) else {
+        return;
+    };
+    if numeros.next().is_some()
+        || !matches!(medida.as_str(), "kg" | "g" | "L" | "ml")
+        || medida != compra::unidade(unidade)
+        || compra::decimal(valor, 3) != Some(q.0)
+    {
+        return;
+    }
+    // Reconstruir o trecho somente quando a única diferença é a grafia
+    // da unidade da quantidade. A evidência final deve continuar literal.
+    let trecho = chave(trecho);
+    let literal = chave(texto);
+    if !literal.contains(&trecho) {
+        let mut palavras: Vec<_> = trecho.split_whitespace().collect();
+        let Some(pos) = palavras
+            .windows(2)
+            .position(|par| par[0] == valor && compra::unidade(par[1]) == medida)
+        else {
+            return;
+        };
+        palavras[pos + 1] = u;
+        let corrigido = palavras.join(" ");
+        if !literal.contains(&corrigido) {
+            return;
+        }
+        v["compras"][0]["itens"][0]["trecho"] = json!(corrigido);
+    }
+    v["duvida"] = Value::Null;
+    v["compras"][0]["alvo"] = Value::Null;
+    let item = &mut v["compras"][0]["itens"][0];
+    item["base"] = Value::Null;
+    item["cotacao"] = Value::Null;
+}
+
 // O formato de transporte não admite chaves de persistência, cálculos nem IDs.
 pub(crate) fn validar(mut v: Value, entrada: &Value) -> Result<Leitura> {
     ensure!(formato(&v, &schema()));
@@ -146,6 +229,7 @@ pub(crate) fn validar(mut v: Value, entrada: &Value) -> Result<Leitura> {
         locais::chave,
     };
     let texto = entrada["mensagem"].as_str().unwrap_or("");
+    normalizar_sem_preco(&mut v, texto);
     let limite = |v: &Value, max: usize| {
         v.is_null()
             || v.as_str()

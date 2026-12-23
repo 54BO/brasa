@@ -2,6 +2,14 @@
 
 As versões publicadas têm uma tag e uma [Release no GitHub](https://github.com/54BO/brasa/releases).
 
+## [v0.5.1](https://github.com/54BO/brasa/releases/tag/v0.5.1) — 2026-12-22
+
+### Compras sem preço informado
+
+- O Brasa pede o preço quando a compra traz uma medida única e a IA abrevia a unidade no trecho de referência ou indica que falta o valor.
+- A pergunta aceita preço por medida ou total. A compra permanece pendente até resolver os dados que faltam.
+- Uma falha de interpretação durante uma pendência retoma a pergunta anterior e avisa que nada foi alterado.
+
 ## [v0.5.0](https://github.com/54BO/brasa/releases/tag/v0.5.0) — 2026-12-22
 
 ### Conversa contextual e conferência financeira

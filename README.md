@@ -4,7 +4,7 @@ Registro de compras para churrasqueiros pelo Telegram. Escreva em português o q
 
 **MVP em piloto privado** · [Versão atual](https://github.com/54BO/brasa/releases/latest) · [Histórico](CHANGELOG.md) · [Guia de operação](OPERACAO.md)
 
-**[v0.5.0](https://github.com/54BO/brasa/releases/tag/v0.5.0)** · Pergunte “quanto ficou só a picanha?”, corrija quantidade e preço na mesma resposta ou peça para mudar um item de loja. O Brasa mostra a mudança de loja para você confirmar. Veja os [resultados comparativos](docs/v0.5.0/RESULTADOS.md) e o [contrato de interpretação](docs/v0.5.0/CONTRATO.md).
+**[v0.5.1](https://github.com/54BO/brasa/releases/tag/v0.5.1)** · Você pode informar o preço em outra mensagem. Também pode perguntar “quanto ficou só a picanha?”, corrigir quantidade e preço na mesma resposta ou pedir para mudar um item de loja. Veja os [resultados da v0.5.0](docs/v0.5.0/RESULTADOS.md) e o [contrato de interpretação](docs/v0.5.0/CONTRATO.md).
 
 ## Uma compra na prática
 

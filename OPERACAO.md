@@ -12,7 +12,7 @@ Use `umask 077` e `python3 docs/v0.5.0/validar.py` para o [comparativo offline](
 
 O esquema SQLite continua em 4. A abertura verifica pendências em transação; em caso de falha, preserve o banco, WAL e versão do executável. Ensaie a restauração em diretório limpo com a API SQLite de backup, confira `integrity_check`, `foreign_key_check`, compras, itens, totais, associações e pendências. Não use o executável antigo em rascunhos novos. Qualquer reversão exige binário e backup compatíveis e reconciliação de gravações posteriores.
 
-### Instalação da v0.5.0
+### Instalação da v0.5.1
 
 No Linux, use Rust estável recente (testado com 1.100.1), Cargo, pkg-config e bibliotecas de desenvolvimento do OpenSSL e SQLite ≥ 3.38 com JSON. Execute na pasta do projeto:
 
@@ -49,7 +49,7 @@ Abra a conversa privada e envie `/start`. Ctrl+C encerra. O bot precisa continua
 Para uma instalação nova em `~/Projects/brasa`, após configurar o `.env` e encerrar o processo manual, use o [serviço systemd](deploy/brasa.service):
 
 ```sh
-install -Dm700 target/v050/release/brasa ~/.local/share/brasa/bin/brasa-v0.5.0
+install -Dm700 target/v050/release/brasa ~/.local/share/brasa/bin/brasa-v0.5.1
 install -Dm644 deploy/brasa.service ~/.config/systemd/user/brasa.service
 systemctl --user daemon-reload
 systemctl --user enable --now brasa.service

@@ -286,7 +286,11 @@ fn processar(
             if e.downcast_ref::<reqwest::Error>().is_none()
                 && e.downcast_ref::<std::io::Error>().is_none()
             {
-                return Ok(format!("{DUVIDA} Pode confirmar o item e a base do preço?"));
+                return Ok(if aberto {
+                    format!("Nada foi alterado. {}", retomar(&anterior))
+                } else {
+                    "Não consegui interpretar a mensagem. Nada foi alterado. Pode reenviar o item, a quantidade e a loja? Se ainda não souber o preço, pode informar depois.".into()
+                });
             }
             let status = e.downcast_ref::<reqwest::Error>().and_then(|e| e.status());
             eprintln!("Falha de interpretação. HTTP: {status:?}");

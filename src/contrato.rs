@@ -39,6 +39,69 @@ pub(crate) fn proposta(x: &Value) -> Value {
     v
 }
 #[test]
+fn compra_sem_preco_preserva_peso_e_pede_so_valor() {
+    for unidade in ["quilo", "quilos", "kg"] {
+        let msg = format!("opa, comprei 7 {unidade} de costela hoje no Mercado Sul");
+        for modo in 0..6 {
+            let mut db = abrir(":memory:").unwrap();
+            let mut v = proposta(
+                &json!({"ia":{"acao":"nova","compras":[{"local":"Mercado Sul","itens":[{
+                    "quantidade":7,"unidade":"kg","produto":"costela","trecho":format!("7 {unidade} de costela")
+                }]}]}}),
+            );
+            match modo {
+                1 => v["compras"][0]["itens"][0]["trecho"] = json!("7 kg de costela"),
+                2 => v["duvida"] = json!("valor"),
+                3 => v["compras"][0]["alvo"] = json!(1),
+                4 => v["compras"][0]["itens"][0]["base"] = json!("medida"),
+                5 => v["compras"][0]["itens"][0]["base"] = json!("item"),
+                _ => (),
+            }
+            let hoje = "2026-12-22".parse().unwrap();
+            let r = receber(&mut db, 1, 1, hoje, 1, &msg, |ctx| validar(v, &ctx)).unwrap();
+            assert!(
+                r.contains("Quanto pagou") && r.contains("costela") && r.contains("Mercado Sul"),
+                "{modo}: {r}"
+            );
+            assert_eq!(
+                db.query_row("select count(*) from compras", [], |r| r.get::<_, i64>(0))
+                    .unwrap(),
+                0
+            );
+            let r = receber(&mut db, 1, 2, hoje, 2, "30 o quilo", |_| panic!()).unwrap();
+            assert!(r.contains("animal"), "{r}");
+            let r = receber(&mut db, 1, 3, hoje, 3, "de boi", |_| panic!()).unwrap();
+            assert!(r.contains("210,00"), "{r}");
+            assert_eq!(
+                db.query_row("select total_centavos from compras_ativas", [], |r| r
+                    .get::<_, i64>(0))
+                    .unwrap(),
+                21000
+            );
+        }
+    }
+}
+#[test]
+fn sem_preco_nao_repara_evidencia_contraditoria() {
+    let ctx = json!({"mensagem":"comprei 7 quilos de costela no Sul","hoje":"2026-12-22"});
+    for (campo, valor) in [
+        ("trecho", json!("7 kg de costela inventada")),
+        ("trecho", json!("7 g de costela")),
+        ("quantidade", json!(8)),
+        ("unidade", json!("g")),
+        ("preco", json!(700)),
+        ("operacao", json!("adicionar")),
+    ] {
+        let mut v = proposta(
+            &json!({"ia":{"acao":"nova","duvida":"valor","compras":[{"local":"Sul","itens":[{
+                "produto":"costela","quantidade":7,"unidade":"kg","trecho":"7 kg de costela"
+            }]}]}}),
+        );
+        v["compras"][0]["itens"][0][campo] = valor;
+        assert!(validar(v, &ctx).is_err(), "{campo}");
+    }
+}
+#[test]
 fn cobertura() {
     let c = casos();
     let c = c.as_object().unwrap();

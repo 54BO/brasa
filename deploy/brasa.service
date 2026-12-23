@@ -5,7 +5,7 @@ After=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=%h/Projects/brasa
-ExecStart=%h/.local/share/brasa/bin/brasa-v0.5.0
+ExecStart=%h/.local/share/brasa/bin/brasa-v0.5.1
 Restart=on-failure
 RestartSec=10s
 UMask=0077

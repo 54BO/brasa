@@ -1,4 +1,6 @@
-# Contrato de interpretação · v0.5.0
+# Contrato de interpretação · v0.5.x
+
+Desde a v0.5.1, uma compra nova com um único item sem preço e uma única quantidade em kg, g, L ou ml pode ter a unidade abreviada pela IA no trecho. O adaptador exige que a unidade equivalente recupere a sequência da mensagem e que o número coincida. Nesse caso aceita `duvida: valor` e `alvo: 1` redundantes, descarta a base presumida e pede o preço. As verificações financeiras continuam obrigatórias. Não se aplica a edições nem a lotes.
 
 Fonte do JSON Schema: [`schema()` e `validar()`](../../src/ia.rs). [Uma resposta completa por intenção](exemplos.json) e [instruções](../../src/instrucao.txt). O HTTP usa `json_schema` estrito, nome `compras`, `openai/gpt-oss-120b`, `temperature=0`, `reasoning_effort=low`, 12 segundos, sem redirecionamento nem repetição do cliente em produção. Não há segundo pedido para redação ou reparo.
 

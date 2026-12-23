@@ -4,8 +4,6 @@ Registro de compras para churrasqueiros pelo Telegram. Escreva em português o q
 
 **MVP em piloto privado** · [Versão atual](https://github.com/54BO/brasa/releases/latest) · [Histórico](CHANGELOG.md) · [Guia de operação](OPERACAO.md)
 
-**[v0.5.1](https://github.com/54BO/brasa/releases/tag/v0.5.1)** · Você pode informar o preço em outra mensagem. Também pode perguntar “quanto ficou só a picanha?”, corrigir quantidade e preço na mesma resposta ou pedir para mudar um item de loja. Veja os [resultados da v0.5.0](docs/v0.5.0/RESULTADOS.md) e o [contrato de interpretação](docs/v0.5.0/CONTRATO.md).
-
 ## Uma compra na prática
 
 > Peguei 3 pacotes de 500 g de pão de alho no Zaffari a 12,90 cada.
@@ -25,7 +23,7 @@ Você pode mandar até **12 itens** em uma mensagem, inclusive de lojas diferent
 O [catálogo regional](catalogo.txt) reconhece apelidos como “contra” para “contra-filé” e preserva detalhes como raça e preparo. As escolhas de grafia ficam associadas à conta. Use 👍 apenas para confirmar grafias. Se repetir o mesmo texto de compra em até dois minutos, o bot pode perguntar se é uma nova compra.
 
 > [!WARNING]
-> **Confira quantidade, preço e total antes de usar o registro.** A v0.5.0 corrige casos de acréscimo indevido e cotação por kg. A IA ainda pode interpretar uma mensagem incorretamente. Confira `/ultima` antes de reenviar ou desfazer uma compra. [Limites da validação local](docs/v0.5.0/RESULTADOS.md).
+> **Confira quantidade, preço e total antes de usar o registro.** Na v0.4.0, “não mais 2” pode somar itens em uma correção e “preço por kg 80 reais” pode virar o total da compra. Se o resumo estiver errado, use `/desfazer` e reenvie com o total explícito. [Casos conhecidos e resultados dos testes](docs/v0.4.0/RESULTADOS.md).
 
 ## Executar localmente
 
@@ -60,6 +58,6 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Os testes externos ficam desativados por padrão e consomem cota quando executados. Consulte a [matriz de aceite](docs/v0.5.0/ACEITE.md) e o [guia de testes](OPERACAO.md#testar).
+Os testes externos ficam desativados por padrão e consomem cota quando executados. Consulte a [matriz de aceite](docs/v0.4.0/ACEITE.md) e o [guia de testes](OPERACAO.md#testar).
 
-Para reproduzir o comparativo sem credenciais, execute `python3 docs/v0.5.0/validar.py` com as dependências já disponíveis no cache do Cargo. O script cria três cópias isoladas. Não execute o bot para validar o código.
+O foco atual é melhorar a interpretação de preços e correções. Áudio, fotos de comprovantes, WhatsApp e painel de gestão ficam para etapas futuras.

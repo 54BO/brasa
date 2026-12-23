@@ -27,24 +27,22 @@ fn preencher_preco(c: &mut Compra, t: &str) -> bool {
     let Some(p) = evidencia::dinheiro(valor) else {
         return false;
     };
-    let mut cotacao = None;
-    let base = match resto.trim() {
+    i.cotacao = None;
+    i.base = Some(match resto.trim() {
         "tudo" | "no total" | "total" => Base::Item,
         "cada" | "por unidade" => Base::Unidade,
         "" if i.quantidade == Some(Quantidade(1000)) => Base::Item,
         "" => Base::Incerta,
         "o kg" | "o quilo" | "por kg" | "por quilo" | "/kg" => {
-            cotacao = Some("kg".into());
+            i.cotacao = Some("kg".into());
             Base::Medida
         }
         "o litro" | "por litro" | "/l" => {
-            cotacao = Some("L".into());
+            i.cotacao = Some("L".into());
             Base::Medida
         }
         _ => return false,
-    };
-    i.cotacao = cotacao;
-    i.base = Some(base);
+    });
     i.preco = Some(p);
     true
 }
@@ -57,56 +55,8 @@ pub(super) fn direta(
     t: &str,
 ) -> Result<Option<String>> {
     use Pergunta::*;
-    if matches!(l.pergunta, Produto(..) | Local(..)) && matches!(t, "sim?" | "talvez" | "nao sei") {
-        let repetida=db.query_row("select count(*) from (select texto from respostas where conta=? order by rowid desc limit 2) where texto=?",(conta,&l.frase),|r|r.get::<_,usize>(0))?;
-        return Ok(Some(if repetida >= 2 {
-            retomar(l)
-        } else {
-            l.frase.clone()
-        }));
-    }
-    let aviso = retomar(l);
-    let repetir = || Ok(Some(aviso.clone()));
-    if t.contains('?') || t.starts_with("quanto ") {
-        return Ok(None);
-    }
+    let repetir = || Ok(Some(l.frase.clone()));
     match l.pergunta.clone() {
-        Escolher(i) => {
-            let nome = t.trim_start_matches("a do ").trim_start_matches("a da ");
-            let Some(a) = unico(
-                l.compras
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, c)| c.local.as_deref().map(chave).as_deref() == Some(nome))
-                    .map(|(a, _)| a),
-            ) else {
-                return repetir();
-            };
-            let txt = format!("no {nome} {}", chave(i.nome()));
-            if !matches!(
-                aplicar(
-                    l,
-                    vec![Compra {
-                        alvo: Some(a + 1),
-                        itens: vec![*i],
-                        ..Default::default()
-                    }],
-                    &txt
-                ),
-                Ok(None)
-            ) {
-                return Ok(Some(ALVO.into()));
-            }
-        }
-        Dados if l.total.is_some() && t.starts_with("o total geral foi ") => {
-            let Some(p) = t
-                .strip_prefix("o total geral foi ")
-                .and_then(evidencia::dinheiro)
-            else {
-                return Ok(None);
-            };
-            l.total = Some(p);
-        }
         Desfazer => {
             let n = unico(
                 l.compras
@@ -128,32 +78,14 @@ pub(super) fn direta(
                 limpar(db, conta)?;
                 return Ok(Some("Cancelei. Nada foi alterado.".into()));
             }
-            None if t.contains("mas") || t.contains("sim,") || t.starts_with("nao,") => {
-                return Ok(None);
-            }
             None => return repetir(),
         },
         Produto(a, n, termo, id, nome) => {
             let i = &mut l.compras[a].itens[n];
-            if let Some(marca) = t.strip_prefix("sim, mas e ").filter(|s| {
-                s.split_whitespace().count() == 1
-                    && s.chars().all(char::is_alphabetic)
-                    && !matches!(
-                        *s,
-                        "outro" | "outra" | "nao" | "diferente" | "errado" | "mais" | "menos"
-                    )
-            }) {
-                i.produto = Some(format!(
-                    "{nome} {}",
-                    texto.split_whitespace().last().unwrap_or(marca)
-                ));
-                l.termos.push((termo, Some(id)));
-            } else if let Some(s) = t.strip_prefix("nao, quis dizer ").filter(|s| {
-                !s.is_empty()
-                    && s.chars().all(|c| c.is_alphabetic() || c == ' ')
-                    && !s.contains(" mas ")
-                    && !s.contains(" e ")
-            }) {
+            if let Some(s) = t
+                .strip_prefix("nao, quis dizer ")
+                .filter(|s| !s.is_empty() && !s.contains('?'))
+            {
                 i.produto = Some(s.into())
             } else {
                 let sim = if let Some(q) = complemento_kg(t) {
@@ -165,7 +97,7 @@ pub(super) fn direta(
                 } else if let Some(sim) = opcao(texto, true) {
                     sim
                 } else {
-                    return Ok(None);
+                    return repetir();
                 };
                 if sim {
                     i.produto = Some(nome)
@@ -254,12 +186,6 @@ pub(super) fn direta(
                 || t.starts_with("comprei ")
                 || t.contains("nao sei")
                 || t.contains("peguei")
-                || t.contains("vou ")
-                || t.contains("nao ")
-                || t.contains("vendi")
-                || t.contains("amanha")
-                || t.contains("ignore ")
-                || t.contains(" mas ")
                 || t.chars().any(char::is_numeric)
             {
                 return repetir();
@@ -274,17 +200,7 @@ pub(super) fn direta(
         }
         Dados if l.compras.len() == 1 => {
             let c = &mut l.compras[0];
-            if let Some(p) = t
-                .trim_start_matches("errei, ")
-                .strip_prefix("o total foi ")
-                .and_then(evidencia::dinheiro)
-                && c.itens.len() == 1
-                && c.itens[0].subtotal_informado.is_some()
-            {
-                c.itens[0].subtotal_informado = Some(p)
-            } else if let Some((alvo, preco)) = t.split_once(" foi ")
-                && alvo.split_whitespace().count() <= 2
-                && !alvo.contains("nao")
+            if let Some((alvo, preco)) = t.split_once(" foi ")
                 && let Some(n) = ordem(alvo)
                 && let Some(i) = c.itens.get_mut(n)
                 && let Some(p) = evidencia::dinheiro(preco)

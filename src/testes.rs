@@ -510,10 +510,6 @@ fn telegram_e_groq_http_simulados() {
                 assert_eq!(body["response_format"]["json_schema"]["strict"],true);
                 assert!(!body.to_string().contains("chat_id"));
                 let v=json!({"acao":"nova","pergunta":null,"total_conjunto":null,"evidencia_total":null,"compras":[{"alvo":null,"local":"Mercado X","data":null,"total_informado":null,"evidencia_total":null,"itens":[{"produto":"contra filé","quantidade":3,"unidade":"kg","preco":3990,"base":"unidade","linha":null,"conteudo":null,"unidade_conteudo":null,"cotacao":null,"operacao":null,"trecho":"3k contra filé mercado x 39,90 o kg"}]}]});
-                let mut v=v;v.as_object_mut().unwrap().remove("pergunta");v["duvida"]=Value::Null;v["consulta"]=json!({"escopo":null,"linha":null,"local":null,"produto":null});
-                let item=&mut v["compras"][0]["itens"][0]; for k in ["destino","anterior","subtotal","evidencia_subtotal"]{item[k]=Value::Null;}
-                item["base"]=json!("medida");item["cotacao"]=json!("kg");
-                assert_eq!(body["response_format"]["json_schema"]["schema"],schema());
                 json!({"choices":[{"finish_reason":"stop","message":{"content":v.to_string()}}]})
             }else{
                 assert_eq!(body["chat_id"],42);

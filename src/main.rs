@@ -29,7 +29,6 @@ fn main() -> Result<()> {
         chave: variavel("GROQ_API_KEY")?,
         url: "https://api.groq.com/openai/v1/chat/completions".into(),
         http: Client::builder()
-            .retry(reqwest::retry::never())
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(4))
             .build()?,
@@ -65,9 +64,3 @@ fn main() -> Result<()> {
     };
     bot.executar()
 }
-#[cfg(test)]
-mod contrato;
-#[cfg(test)]
-mod propriedades;
-#[cfg(test)]
-mod roteiro;

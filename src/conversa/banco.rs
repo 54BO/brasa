@@ -22,12 +22,6 @@ pub fn abrir(caminho: &str) -> Result<Connection> {
             (serde_json::to_string(&l)?, conta),
         )?;
     }
-    {
-        let mut stmt = tx.prepare("SELECT conta FROM rascunhos")?;
-        for conta in stmt.query_map([], |r| r.get::<_, i64>(0))? {
-            rascunho(&tx, conta?)?.context("Pendência inválida")?;
-        }
-    }
     tx.commit()?;
     Ok(db)
 }
@@ -69,19 +63,8 @@ pub(super) fn rascunho(db: &Connection, conta: i64) -> Result<Option<Lote>> {
     };
     let v: Value = serde_json::from_str(&s)?;
     if v["versao"] == 4 {
-        let l: Lote = serde_json::from_value(v)?;
-        ensure!(!l.compras.is_empty() && l.compras.iter().all(|c| !c.itens.is_empty()));
-        use Pergunta::*;
-        match &l.pergunta {
-            Preco(a, n) | Base(a, n) | Animal(a, n, _) | Produto(a, n, ..) | Nome(a, n) => {
-                ensure!(l.compras.get(*a).and_then(|c| c.itens.get(*n)).is_some())
-            }
-            Loja(a) | Local(a, ..) => ensure!(*a < l.compras.len()),
-            _ => (),
-        }
-        return Ok(Some(l));
+        return Ok(Some(serde_json::from_value(v)?));
     }
-    ensure!(v.get("versao").is_none());
     let c: Compra = serde_json::from_value(v)?;
     let mut l = Lote {
         compras: vec![c],
@@ -153,7 +136,6 @@ pub(super) fn desfazer(
     l: &Lote,
     alvo: Option<usize>,
 ) -> Result<String> {
-    ensure!(ultima(db, conta)?.originais == l.originais);
     let mut r = "Desfiz a compra:".to_string();
     for (n, (id, rev)) in l.originais.iter().enumerate() {
         if alvo.is_some_and(|a| a != n) {
@@ -167,11 +149,6 @@ pub(super) fn desfazer(
     Ok(r)
 }
 pub(super) fn persistir(db: &Connection, conta: i64, l: &mut Lote) -> Result<String> {
-    for c in &mut l.compras {
-        for i in &mut c.itens {
-            i.subtotal_informado = None;
-        }
-    }
     for (t, id) in &l.termos {
         db.execute(
             "INSERT OR REPLACE INTO apelidos VALUES(?,?,?)",
@@ -182,27 +159,10 @@ pub(super) fn persistir(db: &Connection, conta: i64, l: &mut Lote) -> Result<Str
         locais::decidir(db, conta, x, y, *sim, false)?;
     }
     let nova = l.originais.is_empty();
-    ensure!(nova || l.originais.len() <= l.compras.len() + usize::from(l.origem_movida.is_some()));
-    if !nova {
-        ensure!(ultima(db, conta)?.originais == l.originais);
-    }
-    let origem = if !nova {
-        db.query_row(
-            "SELECT mensagem_origem FROM compras_ativas WHERE conta=? AND id=?",
-            (conta, l.originais[0].0),
-            |r| r.get::<_, Option<i64>>(0),
-        )?
-    } else {
-        l.mensagem_origem
-    };
-    if let Some(a) = l.origem_movida.take() {
-        ensure!(l.originais.len() == l.compras.len() + 1 && a < l.originais.len());
-        let (id, _) = l.originais.remove(a);
-        ensure!(db.execute("UPDATE compras SET desfeita_em=CURRENT_TIMESTAMP WHERE conta=? AND id=? AND desfeita_em IS NULL",(conta,id))?==1);
-    }
+    ensure!(nova || l.originais.len() == l.compras.len());
     for (n, c) in l.compras.iter().enumerate() {
         let s = serde_json::to_string(c)?;
-        let id = if n >= l.originais.len() {
+        let id = if nova {
             db.execute(
                 "INSERT INTO compras(conta,dados,total_centavos) VALUES(?,?,?)",
                 params![conta, s, c.total()],
@@ -213,7 +173,7 @@ pub(super) fn persistir(db: &Connection, conta: i64, l: &mut Lote) -> Result<Str
             }
             db.execute(
                 "INSERT INTO origens(compra_id,grupo,total_conjunto,mensagem_origem) VALUES(?,?,?,?)",
-                (id, l.grupo, l.total,origem),
+                (id, l.grupo, l.total,l.mensagem_origem),
             )?;
             id
         } else {

@@ -1,27 +1,6 @@
 # Histórico de versões
 
-As versões publicadas têm uma tag e uma [Release no GitHub](https://github.com/54BO/brasa/releases).
-
-## [v0.5.1](https://github.com/54BO/brasa/releases/tag/v0.5.1) — 2026-12-22
-
-### Compras sem preço informado
-
-- O Brasa pede o preço quando a compra traz uma medida única e a IA abrevia a unidade no trecho de referência ou indica que falta o valor.
-- A pergunta aceita preço por medida ou total. A compra permanece pendente até resolver os dados que faltam.
-- Uma falha de interpretação durante uma pendência retoma a pergunta anterior e avisa que nada foi alterado.
-
-## [v0.5.0](https://github.com/54BO/brasa/releases/tag/v0.5.0) — 2026-12-22
-
-### Conversa contextual e conferência financeira
-
-- Consultas ao último conjunto, respostas compostas e confirmação de mudança de loja.
-- Esquema estrito e contexto limitado, com testes de transporte, falhas e isolamento.
-- O banco permanece no esquema 4. Faça backup antes da atualização. [Aceite e limitações](docs/v0.5.0/RESULTADOS.md).
-
-### Correções incorporadas do marco interno v0.4.1
-
-- Correção por linha, verificação de preços por medida antes e depois do valor, conferência de subtotal e totais.
-- [Patch reproduzível sobre a v0.4.0](docs/v0.5.0/v041.patch), sem mudança do contrato da Groq.
+Cada versão tem uma tag para identificar o código e uma [Release no GitHub](https://github.com/54BO/brasa/releases) com as notas de uso. As datas abaixo correspondem às tags originais.
 
 ## [v0.4.0](https://github.com/54BO/brasa/releases/tag/v0.4.0) — 2026-12-21
 

@@ -1,23 +1,31 @@
 # Brasa · Guia de operação
 
-Piloto em Rust para Telegram. [Especificação original](SPEC.md) · [Marco v0.4.0](SPEC-v0.4.0.md) · [Aceite e recuperação](docs/v0.4.0/RESULTADOS.md).
+Pré-lançamento v0.6.0-rc.2. [Notas e restrições](docs/v0.6.0/README.md) · [Validação e recuperação](docs/v0.6.0/RESULTADOS-5.md) · [Marco anterior](SPEC-v0.4.0.md).
 
-**Antes de atualizar o piloto:** a abertura do banco migra automaticamente o esquema e os rascunhos. Não aponte a versão nova ao arquivo em uso antes do ensaio e do backup final. Para testar sem substituir o binário anterior:
+## Isolamento e retorno
+
+**Use uma cópia limpa em diretório exclusivo, com dados fictícios.** O SQLite fica no diretório de execução. Use um token de bot de teste e um único processo por token. O terminal usa banco em memória, mas envia texto livre à Groq.
+
+1. Preserve a instalação da v0.4.0, com o banco e o binário correspondentes. A candidata pode migrar o esquema e os rascunhos ao abrir um banco.
+2. Para encerrar o teste, interrompa os envios, resolva as mensagens pendentes no ambiente correto e pare a instância de teste. Mantenha os arquivos de teste separados.
+3. Se a versão anterior tiver sido suspensa, confira o executável, o diretório e a configuração originais antes de reiniciá-la. Nunca abra o banco da candidata com a v0.4.0: `Escolher` pode bloquear até `/ultima` e `/cancelar`. O `user_version=4` comum às duas versões não assegura compatibilidade.
+4. Não restaure uma cópia antiga sobre registros posteriores. Se misturou as bases, pare as escritas e planeje a reconciliação antes de retomar.
 
 ## Testar
 
 No Linux, use Rust estável recente (testado com 1.100.1), Cargo, pkg-config e bibliotecas de desenvolvimento do OpenSSL e SQLite ≥ 3.38 com JSON. Execute na pasta do projeto:
 
 ```sh
-cd ~/Projects/brasa
+git clone --branch v0.6.0-rc.2 https://github.com/54BO/brasa.git brasa-teste-rc2
+cd brasa-teste-rc2
 cargo test --locked
-cargo build --locked --release --target-dir target/v040
+cargo build --locked --release --target-dir target/v060-rc2
 ```
 
 Crie o `.env` com `install -m 600 .env.example .env` **apenas se ainda não existir**. Variáveis do processo têm prioridade. Não compartilhe as chaves.
 
-1. Crie uma [chave Groq](https://console.groq.com/keys) em conta Free. Confira a [cota](https://console.groq.com/settings/limits) e habilite Zero Data Retention nos controles de dados antes de usar compras reais. Preencha `GROQ_API_KEY`.
-2. Rode `./target/v040/release/brasa --terminal`. Cada linha simula uma mensagem e mostra o tempo de processamento. O banco em memória desaparece ao sair com Ctrl+D. Os textos livres vão à Groq.
+1. Crie uma [chave Groq](https://console.groq.com/keys) em conta Free. Confira a [cota](https://console.groq.com/settings/limits) e as configurações de retenção de dados. Preencha `GROQ_API_KEY`. Use apenas compras fictícias nesta candidata.
+2. Rode `./target/v060-rc2/release/brasa --terminal`. Cada linha simula uma mensagem e mostra o tempo de processamento. O banco em memória desaparece ao sair com Ctrl+D. Os textos livres vão à Groq.
 3. Apenas com autorização e cota Free: `cargo test --locked matriz_real -- --ignored --nocapture` envia até 31 mensagens fictícias à Groq sem Telegram, com intervalo de 18 s, uma tentativa por mensagem. `BRASA_DIAGNOSTICO=1` restringe a M01 e M19. A saída inclui os dados fictícios extraídos, resumos e linhas para conferir com [ACEITE.md](docs/v0.4.0/ACEITE.md); o término do teste não atesta a interpretação. `portugues_real` continua disponível à parte, com oito mensagens. Não execute as duas suítes externas em paralelo.
 4. Para Telegram, use `/newbot` no [BotFather](https://t.me/BotFather). Coloque o token em `TELEGRAM_BOT_TOKEN`. Preencha `TELEGRAM_ALLOWED_IDS` com IDs numéricos positivos separados por vírgula, sem `@`. Para descobrir o seu ID, envie uma mensagem privada ao bot novo, com o processo parado, e consulte `getUpdates` pelo terminal:
 
@@ -31,24 +39,14 @@ Confirme a identidade de cada conta antes de liberar. Atualizações pendentes p
 
 ```sh
 umask 077
-./target/v040/release/brasa
+./target/v060-rc2/release/brasa
 ```
 
 Abra a conversa privada e envie `/start`. Ctrl+C encerra. O bot precisa continuar rodando e ter internet. Mensagens editadas não são processadas; envie a correção em nova mensagem.
 
 ### Serviço de usuário no Linux
 
-Para uma instalação nova em `~/Projects/brasa`, após configurar o `.env` e encerrar o processo manual, use o [serviço systemd](deploy/brasa.service):
-
-```sh
-install -Dm700 target/v040/release/brasa ~/.local/share/brasa/bin/brasa-v0.4.0
-install -Dm644 deploy/brasa.service ~/.config/systemd/user/brasa.service
-systemctl --user daemon-reload
-systemctl --user enable --now brasa.service
-systemctl --user is-active brasa.service
-```
-
-O serviço inicia com o gerenciador de serviços do usuário e reinicia em caso de falha. A disponibilidade depende da máquina, da sessão e da rede. Para manutenção, use `systemctl --user stop brasa.service`. Em atualizações, siga o [procedimento de recuperação](docs/v0.4.0/RESULTADOS.md#ativação-e-recuperação) e confira o caminho do executável na unidade.
+O [serviço systemd existente](deploy/brasa.service) aponta para a instalação da v0.4.0. Preserve-o e nunca grave a candidata sobre o executável antigo. Para testar esta versão em primeiro plano, use os comandos acima. Se precisar de um serviço de testes, use unidade própria, diretório privado novo, `UMask=0077`, token exclusivo e caminhos absolutos para o executável e o diretório de trabalho. Confira o processo e o diretório antes de enviar mensagens.
 
 ## Como conversar
 

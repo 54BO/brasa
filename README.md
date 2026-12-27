@@ -2,7 +2,18 @@
 
 Registro de compras para churrasqueiros pelo Telegram. Escreva em português o que comprou, onde e quanto pagou. O Brasa organiza os itens por loja e calcula o custo por unidade, quilo ou litro.
 
-**MVP em piloto privado** · [Versão atual](https://github.com/54BO/brasa/releases/latest) · [Histórico](CHANGELOG.md) · [Guia de operação](OPERACAO.md)
+**v0.6.0-rc.2 · Pré-lançamento** · [Mudanças e pendências](docs/v0.6.0/README.md) · [Histórico](CHANGELOG.md) · [Guia de teste](OPERACAO.md)
+
+> [!WARNING]
+> **Teste apenas com mensagens fictícias em um banco novo.** A candidata ainda pode registrar uma compra que você pediu para ignorar. A v0.4.0 também pode deixar de ler rascunhos criados nesta versão. Mantenha os bancos separados.
+
+## O que mudou na candidata 2
+
+- O Brasa confere o preço por medida, o subtotal e os totais das lojas antes de salvar o conjunto.
+- Uma correção como “eram 3 kg, não mais 2” deve substituir a quantidade. “Peguei mais 3 kg pelo mesmo preço” deve preservar a compra inicial e acrescentar outra linha.
+- Uma resposta pode trazer preço e espécie juntos, como “foi 35 reais o quilo, de boi”. Se a conversa travar, o bot oferece exemplos e a opção de cancelar.
+
+Nos testes simulados, os 12 fluxos críticos passaram. Na validação real com a Groq, apenas o primeiro par foi concluído. No segundo fluxo a candidata perguntou pela loja já informada. Veja [o que foi testado e por que a rodada parou](docs/v0.6.0/RESULTADOS-5.md).
 
 ## Uma compra na prática
 
@@ -22,9 +33,6 @@ Você pode mandar até **12 itens** em uma mensagem, inclusive de lojas diferent
 
 O [catálogo regional](catalogo.txt) reconhece apelidos como “contra” para “contra-filé” e preserva detalhes como raça e preparo. As escolhas de grafia ficam associadas à conta. Use 👍 apenas para confirmar grafias. Se repetir o mesmo texto de compra em até dois minutos, o bot pode perguntar se é uma nova compra.
 
-> [!WARNING]
-> **Confira quantidade, preço e total antes de usar o registro.** Na v0.4.0, “não mais 2” pode somar itens em uma correção e “preço por kg 80 reais” pode virar o total da compra. Se o resumo estiver errado, use `/desfazer` e reenvie com o total explícito. [Casos conhecidos e resultados dos testes](docs/v0.4.0/RESULTADOS.md).
-
 ## Executar localmente
 
 No Linux, instale Rust estável, Cargo, `pkg-config` e as bibliotecas de desenvolvimento do OpenSSL e SQLite ≥ 3.38 com JSON. Na raiz do projeto:
@@ -35,12 +43,12 @@ cargo build --release --locked
 test -e .env || install -m 600 .env.example .env
 ```
 
-1. Preencha `GROQ_API_KEY` com uma [chave Groq Free](https://console.groq.com/keys). Confira a cota e habilite a retenção zero antes de usar dados reais.
+1. Preencha `GROQ_API_KEY` com uma [chave Groq Free](https://console.groq.com/keys) de testes. Confira o plano e os limites da organização.
 2. Execute `./target/release/brasa --terminal` com exemplos fictícios. O banco fica em memória até sair com Ctrl+D. O texto livre é enviado à Groq.
 3. Para usar o Telegram, crie um bot no [BotFather](https://t.me/BotFather), configure `TELEGRAM_BOT_TOKEN` e liste em `TELEGRAM_ALLOWED_IDS` os IDs numéricos autorizados, separados por vírgula.
 4. Em uma instalação nova, rode `umask 077` e depois `./target/release/brasa`. Envie `/start` em conversa privada. Mantenha uma única instância por token, sem webhook.
 
-**Atualizando um banco existente?** A primeira abertura migra o SQLite automaticamente. Faça backup consistente e ensaie a restauração antes de iniciar. Veja [migração e recuperação](docs/v0.4.0/RESULTADOS.md#ativação-e-recuperação) e [instalação como serviço](OPERACAO.md#serviço-de-usuário-no-linux).
+**Antes de abrir o bot:** confirme que o diretório de execução é exclusivo de teste e não contém um `brasa.sqlite` de outra versão. A abertura do banco pode migrar dados automaticamente. Veja [isolamento e retorno](OPERACAO.md#isolamento-e-retorno).
 
 ## Arquitetura e privacidade
 
@@ -58,6 +66,6 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Os testes externos ficam desativados por padrão e consomem cota quando executados. Consulte a [matriz de aceite](docs/v0.4.0/ACEITE.md) e o [guia de testes](OPERACAO.md#testar).
+Os testes externos ficam desativados por padrão e consomem cota quando executados. Consulte o [roteiro de validação local](docs/v0.6.0/README.md#como-verificar-sem-enviar-mensagens) e o [guia de testes](OPERACAO.md#testar).
 
 O foco atual é melhorar a interpretação de preços e correções. Áudio, fotos de comprovantes, WhatsApp e painel de gestão ficam para etapas futuras.

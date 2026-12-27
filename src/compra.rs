@@ -15,10 +15,15 @@ pub fn decimal(s: &str, casas: u32) -> Option<i64> {
     {
         return None;
     }
+    let fracao = if b.is_empty() {
+        0
+    } else {
+        b.parse::<i64>().ok()?
+    };
     a.parse::<i64>()
         .ok()?
-        .checked_mul(10_i64.pow(casas))?
-        .checked_add(b.parse::<i64>().unwrap_or(0) * 10_i64.pow(casas - b.len() as u32))
+        .checked_mul(10_i64.checked_pow(casas)?)?
+        .checked_add(fracao.checked_mul(10_i64.checked_pow(casas - b.len() as u32)?)?)
 }
 impl TryFrom<Number> for Quantidade {
     type Error = &'static str;
@@ -87,6 +92,9 @@ pub struct Item {
     pub trecho: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operacao: Option<String>,
+    // Declaração independente da cotação, só durante a conferência do lote.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtotal_informado: Option<i64>,
     pub calculo: Option<Calculo>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -108,9 +116,11 @@ pub fn unidade(s: &str) -> String {
         "pct" | "pcts" | "pacotes" | "pacote" => "pacote",
         "saco" | "sacos" => "saco",
         "garrafa" | "garrafas" => "garrafa",
+        "lata" | "latas" => "lata",
         "caixa" | "caixas" => "caixa",
         "peça" | "peças" | "peca" | "pecas" => "peça",
         "unidade" | "unidades" | "un" => "unidade",
+        "duzia" | "duzias" | "dúzia" | "dúzias" => "dúzia",
         _ => s.trim(),
     }
     .into()
@@ -180,7 +190,7 @@ impl Compra {
         };
         ensure!(valor(self.total_informado) && texto(&self.local, 80));
         for i in &mut self.itens {
-            ensure!(texto(&i.produto, 70) && valor(i.preco));
+            ensure!(texto(&i.produto, 70) && valor(i.preco) && valor(i.subtotal_informado));
             for u in [&mut i.unidade, &mut i.medida, &mut i.cotacao] {
                 ensure!(texto(u, 18));
                 if let Some(s) = u {
@@ -208,6 +218,7 @@ impl Compra {
         }
         Ok(())
     }
+    // Após validar: no máximo 12 subtotais positivos limitados por MAX no lote.
     pub fn total(&self) -> i64 {
         self.itens
             .iter()
@@ -231,7 +242,7 @@ impl Compra {
             let plural = if quantidade.0 != 1000
                 && matches!(
                     u,
-                    "pacote" | "saco" | "garrafa" | "caixa" | "peça" | "unidade"
+                    "pacote" | "saco" | "garrafa" | "lata" | "caixa" | "peça" | "unidade"
                 ) {
                 "s"
             } else {

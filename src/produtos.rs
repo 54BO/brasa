@@ -73,6 +73,11 @@ pub enum Produto {
     Duvida,
     Livre,
 }
+pub fn nome_exato(db: &Connection, conta: i64, s: &str) -> Result<bool> {
+    Ok(s.chars()
+        .all(|c| c.is_alphabetic() || matches!(c, ' ' | '-'))
+        && matches!(obter(db, conta, &normal(s))?, Some((Some(_), _))))
+}
 fn obter(db: &Connection, conta: i64, k: &str) -> Result<Option<(Option<i64>, Option<String>)>> {
     Ok(db.prepare_cached("SELECT f.id,f.nome FROM apelidos a LEFT JOIN familias f ON a.familia=f.id WHERE a.conta IN(0,?1) AND a.chave=?2 ORDER BY a.conta DESC LIMIT 1")?
         .query_row((conta,k),|r|Ok((r.get(0)?,r.get(1)?))).optional()?)

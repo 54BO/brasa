@@ -1,0 +1,143 @@
+{
+  "versao": "B",
+  "turno": {
+    "id": "F02.1",
+    "texto": "Peguei 2kg de vazio no Sul a 45 o quilo",
+    "espera": {
+      "centavos": 9000,
+      "linhas": 1,
+      "quantidade": 2,
+      "local": "Sul",
+      "produto": "vazio",
+      "unidade": "kg"
+    }
+  },
+  "data": "2026-12-21",
+  "caminho": "http",
+  "serie": "principal",
+  "eventos": [],
+  "contexto": {
+    "contexto": null,
+    "hoje": "2026-12-21",
+    "mensagem": "Peguei 2kg de vazio no Sul a 45 o quilo"
+  },
+  "http": 200,
+  "limites": {
+    "x-ratelimit-limit-requests": 100,
+    "x-ratelimit-limit-tokens": 8000,
+    "x-ratelimit-remaining-requests": 99,
+    "x-ratelimit-remaining-tokens": 6787
+  },
+  "conteudo": "{\n  \"acao\": \"nova\",\n  \"compras\": [\n    {\n      \"alvo\": 1,\n      \"data\": null,\n      \"evidencia_total\": null,\n      \"itens\": [\n        {\n          \"base\": \"item\",\n          \"conteudo\": null,\n          \"cotacao\": null,\n          \"linha\": null,\n          \"operacao\": null,\n          \"preco\": 9000,\n          \"produto\": \"vazio\",\n          \"quantidade\": 2,\n          \"trecho\": \"2kg de vazio no Sul a 45 o quilo\",\n          \"unidade\": \"kg\",\n          \"unidade_conteudo\": null\n        }\n      ],\n      \"local\": null,\n      \"total_informado\": null\n    }\n  ],\n  \"evidencia_total\": null,\n  \"pergunta\": null,\n  \"total_conjunto\": null\n}",
+  "entrada": 1014,
+  "fim": "stop",
+  "modelo": "openai/gpt-oss-120b",
+  "saida": 451,
+  "total": 1465,
+  "antes": {
+    "apelidos": [],
+    "centavos": 0,
+    "compras_ativas": [],
+    "confirmacoes": [],
+    "distintos": [],
+    "itens_comprados": [],
+    "locais": [],
+    "rascunhos": [],
+    "sugestoes_produto": []
+  },
+  "chamadas": 1,
+  "depois": {
+    "apelidos": [],
+    "centavos": 0,
+    "compras_ativas": [],
+    "confirmacoes": [],
+    "distintos": [],
+    "itens_comprados": [],
+    "locais": [],
+    "rascunhos": [
+      {
+        "alvo": null,
+        "conta": 71,
+        "dados": {
+          "alteradas": [],
+          "assinatura": "838254df2f486e3d",
+          "compras": [
+            {
+              "alvo": 1,
+              "data": "2026-12-21",
+              "itens": [
+                {
+                  "base": "medida",
+                  "calculo": {
+                    "aproximado": false,
+                    "aproximado_comercial": false,
+                    "comercial": 4500,
+                    "comparavel": 2,
+                    "custo": 4500,
+                    "subtotal": 9000,
+                    "unidade": "kg"
+                  },
+                  "conteudo": null,
+                  "cotacao": "kg",
+                  "linha": 1,
+                  "medida": null,
+                  "preco": 4500,
+                  "produto": "vazio",
+                  "quantidade": 2,
+                  "unidade": "kg"
+                }
+              ],
+              "local": null,
+              "total_informado": null,
+              "versao": 4
+            }
+          ],
+          "envio": 1797868801,
+          "frase": "Me diz onde comprou?",
+          "grupo": 0,
+          "locais": [],
+          "mensagem_origem": 1,
+          "originais": [],
+          "pergunta": "Dados",
+          "termos": [],
+          "total": null,
+          "versao": 4
+        },
+        "pergunta": "Me diz onde comprou?"
+      }
+    ],
+    "sugestoes_produto": []
+  },
+  "erro": null,
+  "espera_us": 6123,
+  "f01": true,
+  "ia_us": 1240337,
+  "reentrega": true,
+  "resposta": "Me diz onde comprou?",
+  "turno_us": 1243161,
+  "perguntas": [
+    null,
+    "Loja"
+  ],
+  "repetiu": false,
+  "divergencias": [
+    "centavos",
+    "pergunta",
+    "linhas",
+    "quantidade",
+    "compras",
+    "resumo",
+    "sem confirmação",
+    "rascunhos",
+    "detalhes",
+    "totais por loja"
+  ],
+  "primeira": {
+    "etapa": "conversa",
+    "classe": "intenção",
+    "detalhe": "centavos"
+  },
+  "conclusao_correta": false,
+  "primeira_divergencia": "centavos",
+  "parada": true
+}

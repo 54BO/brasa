@@ -1,5 +1,10 @@
 use crate::{compra::*, locais::chave};
 use anyhow::{Result, ensure};
+mod lote;
+mod normalizacao;
+pub use lote::{contem, separar};
+pub use normalizacao::normalizar;
+use normalizacao::quantidade_medida;
 
 pub fn tokens(s: &str) -> Vec<String> {
     let s = chave(s).replace(" , ", ",").replace(" . ", ".");
@@ -23,13 +28,17 @@ pub fn tokens(s: &str) -> Vec<String> {
             palavra.push(if zero { '0' } else { c })
         } else if c == '/'
             || c == '$'
-            || (matches!(c, '-' | '−')
+            || (matches!(c, '-' | '−' | '–' | '—')
                 && a[i + 1..]
                     .iter()
-                    .find(|c| !c.is_whitespace())
+                    .find(|c| !c.is_whitespace() && !matches!(c, 'r' | '$'))
                     .is_some_and(char::is_ascii_digit))
         {
-            out.push(c.to_string())
+            out.push(if matches!(c, '–' | '—') {
+                "-".into()
+            } else {
+                c.to_string()
+            })
         }
         numero = digito;
     }
@@ -55,24 +64,14 @@ pub fn total(p: Option<i64>, e: &mut Option<String>, texto: &str) -> Result<()> 
         ensure!(
             (1..=MAX).contains(&p)
                 && !t.is_empty()
-                && chave(texto).contains(&chave(&t))
+                && contem(texto, &t)
                 && !nums.iter().any(|s| matches!(s.as_str(), "-" | "−"))
                 && nums.iter().any(|s| dinheiro(s) == Some(p))
         );
     }
     Ok(())
 }
-pub fn soma_declarada(texto: &str) -> Option<i64> {
-    let v = tokens(texto);
-    let n = v.iter().rposition(|s| s == "total")?;
-    let valor = |s: &String| dinheiro(s);
-    if n > 0 && v[n - 1] == "no" {
-        v[..n - 1].iter().rev().take(2).find_map(valor)
-    } else {
-        v[n + 1..].iter().take(4).find_map(valor)
-    }
-}
-fn extenso(s: &str) -> Option<i64> {
+pub(crate) fn extenso(s: &str) -> Option<i64> {
     Some(match s {
         "zero" => 0,
         "um" | "uma" => 1,
@@ -132,63 +131,68 @@ fn por_extenso(v: &[String], p: i64) -> Option<usize> {
     }
     None
 }
+pub fn variante(w: &str) -> bool {
+    [
+        "suin", "vegan", "bovin", "cordeir", "porco", "galinha", "frango", "temperad", "maturad",
+        "angus", "hereford", "braford", "brangus", "wagyu", "nelore", "friboi",
+    ]
+    .iter()
+    .any(|s| w.starts_with(s))
+}
+
+fn negado(v: &[String], n: usize) -> bool {
+    v[..n]
+        .iter()
+        .rev()
+        .take_while(|s| {
+            matches!(
+                s.as_str(),
+                "foi" | "era" | "eram" | "foram" | "mais" | "r" | "$" | "de" | "por" | "nao"
+            )
+        })
+        .any(|s| s == "nao")
+}
+
+fn fisica(u: &str) -> bool {
+    matches!(u, "kg" | "g" | "ml" | "L")
+}
+
 pub fn conferir(i: &mut Item, texto: &str, unico: bool, loja: Option<&str>) -> Result<()> {
     let trecho = i.trecho.take().unwrap_or_default();
     let inteiro = chave(texto);
-    if !unico {
+    if unico && !trecho.is_empty() && !contem(texto, &trecho) {
         let parte = chave(&trecho);
-        ensure!(!parte.is_empty());
-        if !inteiro.contains(&parte) {
-            // Às vezes a extração omite apenas o local no meio do trecho.
-            // Aceitar somente se recolocar esse local recuperar a sequência literal.
-            let nome = chave(loja.unwrap_or_default());
-            ensure!(
-                !nome.is_empty()
-                    && ["no", "na", "em"].iter().any(|prep| {
-                        let alvo = format!(" {prep} {nome} ");
-                        inteiro.contains(&alvo) && inteiro.replacen(&alvo, " ", 1).contains(&parte)
-                    })
-            );
-        }
+        let mut campos = inteiro.split(',');
+        // M04: campos abreviados, na mesma ordem da anotação original.
+        ensure!(
+            parte.contains(',')
+                && parte
+                    .split(',')
+                    .all(|x| !x.trim().is_empty() && campos.any(|c| c.trim() == x.trim()))
+        );
     }
     let t = if unico || trecho.is_empty() {
         texto
     } else {
         &trecho
     };
+    let t = if inteiro.contains("nao comprei") {
+        let (_, levou) = inteiro
+            .split_once("so levei")
+            .ok_or_else(|| anyhow::anyhow!("negação"))?;
+        if unico {
+            levou
+        } else {
+            ensure!(contem(levou, t));
+            t
+        }
+    } else {
+        t
+    };
     let v = tokens(t);
     ensure!(!v.iter().any(|s| s == "-" || s == "−"));
     let palavra = |n: usize| v.get(n).map_or("", String::as_str);
     let tem = |p: &str| v.iter().any(|s| s == p);
-    // Uma cotação literal única prevalece mesmo se o extrator calcular o
-    // subtotal no campo de preço. Nunca substituir por um número solto.
-    if !tem("nao") {
-        let mut cotacoes = v.iter().enumerate().filter(|(n, s)| {
-            s.starts_with(|c: char| c.is_ascii_digit())
-                && matches!(palavra(n + 1), "/" | "o" | "por" | "a")
-                && matches!(unidade(palavra(n + 2)).as_str(), "kg" | "g" | "ml" | "L")
-        });
-        if let Some((_, s)) = cotacoes.next() {
-            ensure!(cotacoes.next().is_none());
-            i.preco = Some(dinheiro(s).ok_or(anyhow::anyhow!("cotação"))?);
-        }
-    }
-    let mut precos = Vec::new();
-    for (n, s) in v.iter().enumerate() {
-        let numero = s.starts_with(|c: char| c.is_ascii_digit());
-        if numero
-            && (n > 0 && matches!(v[n - 1].as_str(), "$" | "paguei" | "por" | "deu")
-                || v.get(n + 1)
-                    .is_some_and(|s| matches!(s.as_str(), "reais" | "cada" | "pila" | "tudo")))
-        {
-            precos.push(dinheiro(s).ok_or(anyhow::anyhow!("moeda"))?)
-        }
-    }
-    if let Some(p) = i.preco
-        && !precos.is_empty()
-    {
-        ensure!(precos.iter().all(|x| *x == p))
-    }
     if let Some(s) = &mut i.produto {
         *s = s.split_whitespace().collect::<Vec<_>>().join(" ");
         if chave(s).ends_with(" la") {
@@ -211,28 +215,42 @@ pub fn conferir(i: &mut Item, texto: &str, unico: bool, loja: Option<&str>) -> R
         }
         *s = partes.join(" ");
         for w in &v {
-            if ([
-                "suin", "vegan", "bovin", "cordeir", "porco", "galinha", "frango", "temperad",
-            ]
-            .iter()
-            .any(|p| w.starts_with(p)))
-                && !chave(s).contains(w)
-            {
+            if variante(w) && !chave(s).contains(w) {
                 *s = format!("{s} {w}")
             }
         }
     }
+    let nome_loja = tokens(loja.unwrap_or_default());
+    let reservado = |n: usize| {
+        negado(&v, n)
+            || n > 0 && matches!(palavra(n - 1), "/" | "filial" | "dia" | "loja" | "box")
+            || palavra(n + 1) == "/" && dinheiro(palavra(n + 2)).is_some()
+            || !nome_loja.is_empty()
+                && v.windows(nome_loja.len())
+                    .enumerate()
+                    .any(|(p, w)| w == nome_loja && (p..p + w.len()).contains(&n))
+    };
     let mut conteudo = false;
     let mut medidas = vec![];
     for (n, x) in v.iter().enumerate() {
         let u = unidade(palavra(n + 1));
         if !matches!(
             u.as_str(),
-            "g" | "kg" | "ml" | "L" | "pacote" | "garrafa" | "saco" | "caixa" | "peça"
+            "g" | "kg"
+                | "ml"
+                | "L"
+                | "pacote"
+                | "garrafa"
+                | "lata"
+                | "saco"
+                | "caixa"
+                | "peça"
+                | "unidade"
+                | "dúzia"
         ) {
             continue;
         }
-        let Some(q) = decimal(x, 3)
+        let Some(q) = quantidade_medida(x, &u)
             .or_else(|| extenso(x).map(|v| v * 1000))
             .or(match x.as_str() {
                 "meio" | "meia" => Some(500),
@@ -242,28 +260,48 @@ pub fn conferir(i: &mut Item, texto: &str, unico: bool, loja: Option<&str>) -> R
             ensure!(!x.starts_with(|c: char| c.is_ascii_digit()));
             continue;
         };
-        let q = q
-            .checked_add(if palavra(n + 2) == "e" && palavra(n + 3) == "meio" {
-                500
-            } else {
-                0
-            })
-            .ok_or(anyhow::anyhow!("quantidade"))?;
-        medidas.push(n);
+        // "3 e meio kg" consome o 3 também: ele não pode virar preço.
+        let mut inicio = n;
+        let mut q = q;
+        if matches!(x.as_str(), "meio" | "meia")
+            && n >= 2
+            && palavra(n - 1) == "e"
+            && let Some(inteira) =
+                decimal(palavra(n - 2), 3).or_else(|| extenso(palavra(n - 2)).map(|v| v * 1000))
+        {
+            ensure!(inteira % 1000 == 0 && !palavra(n - 2).contains(['.', ',']));
+            inicio -= 2;
+            ensure!(inicio == 0 || !matches!(palavra(inicio - 1), "$" | "por" | "paguei"));
+            q = inteira
+                .checked_add(500)
+                .ok_or(anyhow::anyhow!("quantidade"))?;
+        }
+        if palavra(n + 2) == "e" && palavra(n + 3) == "meio" {
+            ensure!(inicio == n && q % 1000 == 0);
+            q = q.checked_add(500).ok_or(anyhow::anyhow!("quantidade"))?;
+        }
+        ensure!(!reservado(inicio));
+        medidas.push(inicio);
         if i.unidade.as_ref().is_some_and(|s| {
             matches!(
                 unidade(s).as_str(),
-                "pacote" | "garrafa" | "saco" | "caixa" | "peça"
+                "pacote" | "garrafa" | "lata" | "saco" | "caixa" | "peça"
             )
         }) && matches!(u.as_str(), "g" | "kg" | "ml" | "L")
         {
-            ensure!(!conteudo);
+            ensure!(
+                !conteudo
+                    && medidas.len() == 2
+                    && i.conteudo.is_none_or(|x| x.0 == q)
+                    && i.medida.as_ref().is_none_or(|m| unidade(m) == u)
+            );
             conteudo = true;
             i.conteudo = Some(Quantidade(q));
             i.medida = Some(u);
         } else {
             ensure!(
-                i.quantidade.is_none_or(|a| a.0 == q)
+                medidas.len() == 1
+                    && i.quantidade.is_none_or(|a| a.0 == q)
                     && i.unidade.as_ref().is_none_or(|s| unidade(s) == u)
             );
             i.quantidade = Some(Quantidade(q));
@@ -282,57 +320,176 @@ pub fn conferir(i: &mut Item, texto: &str, unico: bool, loja: Option<&str>) -> R
     if let Some(q) = i.quantidade
         && medidas.is_empty()
     {
+        let n = v
+            .iter()
+            .enumerate()
+            .position(|(n, s)| {
+                let meio = if palavra(n + 1) == "e" && palavra(n + 2) == "meio" {
+                    500
+                } else {
+                    0
+                };
+                !reservado(n)
+                    && !(n > 0 && matches!(palavra(n - 1), "$" | "por" | "paguei"))
+                    && !matches!(palavra(n + 1), "/" | "reais" | "pila" | "cada" | "tudo")
+                    && decimal(s, 3).or_else(|| extenso(s).map(|x| x * 1000))
+                        == q.0.checked_sub(meio)
+            })
+            .ok_or_else(|| anyhow::anyhow!("quantidade"))?;
+        medidas.push(n);
+    }
+    let mut cotacao = None;
+    let mut valores = vec![];
+    let mut subtotal = None;
+    let mut precos = vec![];
+    for (n, s) in v.iter().enumerate() {
+        if medidas.contains(&n) || reservado(n) || !s.starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        let p = dinheiro(s).ok_or_else(|| anyhow::anyhow!("moeda"))?;
+        valores.push(p);
+        let antes = if n >= 2 && palavra(n - 1) == "$" && palavra(n - 2) == "r" {
+            n - 2
+        } else {
+            n
+        };
+        let depois = if matches!(palavra(n + 1), "reais" | "pila" | "conto" | "contos") {
+            n + 2
+        } else {
+            n + 1
+        };
+        let prox = palavra(depois);
+        let den = unidade(palavra(depois + 1));
+        let prefixo = antes >= 2
+            && matches!(palavra(antes - 2), "por" | "/")
+            && fisica(&unidade(palavra(antes - 1)));
+        let sufixo = matches!(prox, "/" | "o" | "por" | "a") && fisica(&den);
+        if prefixo || sufixo {
+            ensure!(!(prefixo && sufixo));
+            let u = if prefixo {
+                ensure!(i.base != Some(Base::Item));
+                unidade(palavra(antes - 1))
+            } else {
+                den
+            };
+            ensure!(cotacao.replace((p, u)).is_none());
+        } else if antes > 0
+            && (matches!(palavra(antes - 1), "subtotal" | "total")
+                || palavra(antes - 1) == "deu" && prox != "cada")
+            || prox == "no" && palavra(depois + 1) == "total"
+            || prox == "total" && depois + 1 == v.len()
+        {
+            ensure!(subtotal.replace(p).is_none());
+        } else if n > 0 && matches!(palavra(n - 1), "$" | "paguei" | "por" | "a")
+            || matches!(palavra(n + 1), "reais" | "cada" | "pila" | "tudo")
+        {
+            precos.push(p);
+        }
+    }
+    // Gíria monetária só no fim de uma expressão de preço literal. Nunca
+    // reutilizá-la como quantidade nem combinar com outro valor.
+    let cinquenta = tem("cinquentao");
+    if cinquenta {
         ensure!(
-            v.iter()
-                .any(|s| decimal(s, 3) == Some(q.0) || extenso(s).is_some_and(|x| x * 1000 == q.0))
+            i.preco == Some(5000)
+                && valores.is_empty()
+                && !tem("ou")
+                && !tem("cada")
+                && !tem("nao")
+                && !contem(t, "mesmo preco")
+                && chave(t)
+                    .trim_end_matches(['!', '.', ','])
+                    .ends_with(" por cinquentao")
         );
     }
-    if tem("mesmo") && tem("preco") {
+    if contem(t, "mesmo preco") {
+        ensure!(valores.is_empty() && !tem("nao"));
         i.preco = None;
         i.base = None;
         i.cotacao = None;
         return Ok(());
     }
-    if i.preco.is_none() {
-        let mut opcoes = v
-            .iter()
-            .enumerate()
-            .filter(|(n, _)| {
-                !medidas.contains(n)
-                    && *n > 0
-                    && matches!(palavra(n - 1), "paguei" | "por" | "a" | "$" | "deu")
-            })
-            .filter_map(|(_, s)| dinheiro(s));
-        if let Some(p) = opcoes.next()
-            && opcoes.next().is_none()
+    if let Some((p, u)) = cotacao {
+        ensure!(valores.len() == 1 + usize::from(subtotal.is_some()));
+        ensure!(!tem("cada") && !tem("tudo") && precos.is_empty());
+        ensure!(i.cotacao.as_deref().is_none_or(|x| unidade(x) == u));
+        let proposto = i.preco.replace(p);
+        i.cotacao = Some(u);
+        i.base = Some(Base::Medida);
+        // M03, M04, M07 e M23: só tolerar o subtotal no campo preço
+        // quando a cotação literal independente o reproduzir exatamente.
+        if let Some(outro) = proposto
+            && outro != p
         {
-            i.preco = Some(p)
+            ensure!(i.calcular().is_some_and(|c| c.subtotal == outro));
         }
+        if let Some(sub) = subtotal {
+            ensure!(i.subtotal_informado.replace(sub).is_none());
+        }
+        ensure!(!tem("total") || subtotal.is_some());
+        return Ok(());
+    }
+    if i.preco.is_none() {
+        i.preco = precos.first().copied().or(subtotal);
     }
     let Some(p) = i.preco else { return Ok(()) };
+    ensure!(
+        precos.iter().all(|x| *x == p) && valores.iter().all(|x| *x == p || Some(*x) == subtotal)
+    );
     let n = v
         .iter()
         .enumerate()
-        .rfind(|(n, s)| !medidas.contains(n) && dinheiro(s) == Some(p))
+        .rfind(|(n, s)| !medidas.contains(n) && !reservado(*n) && dinheiro(s) == Some(p))
         .map(|(n, _)| n)
+        .or_else(|| cinquenta.then(|| v.len() - 1))
         .or_else(|| por_extenso(&v, p))
         .ok_or(anyhow::anyhow!("preço"))?;
+    ensure!(!reservado(n) && !medidas.contains(&n));
     let depois = if matches!(palavra(n + 1), "reais" | "pila" | "conto" | "contos") {
         n + 2
     } else {
         n + 1
     };
     let prox = palavra(depois);
+    ensure!(
+        n == 0
+            || palavra(n - 1) != "de"
+            || depois != n + 1
+            || matches!(prox, "cada" | "tudo" | "no" | "/")
+            || i.unidade.as_deref().is_none_or(|u| fisica(&unidade(u)))
+    );
     let den = unidade(palavra(depois + 1));
     let por = matches!(prox, "/" | "por" | "o" | "a")
         && matches!(
             den.as_str(),
-            "kg" | "g" | "L" | "ml" | "pacote" | "saco" | "garrafa" | "peça" | "caixa" | "unidade"
+            "kg" | "g"
+                | "L"
+                | "ml"
+                | "pacote"
+                | "saco"
+                | "garrafa"
+                | "lata"
+                | "peça"
+                | "caixa"
+                | "unidade"
         );
     let antes = &v[..n];
-    let total = tem("tudo") || tem("total") || tem("deu");
     let cada = tem("cada");
-    ensure!(!(total && (por || cada)) && (prox != "/" || por));
+    let total = tem("tudo") || tem("total") || tem("deu") && (!cada || subtotal.is_some());
+    if por || cada {
+        ensure!(!total || subtotal.is_some() && !precos.is_empty());
+        if let Some(sub) = subtotal {
+            ensure!(i.subtotal_informado.replace(sub).is_none());
+        }
+    } else {
+        ensure!(subtotal.is_none_or(|v| v == p));
+    }
+    ensure!(prox != "/" || por);
+    ensure!(
+        i.cotacao
+            .as_deref()
+            .is_none_or(|u| por && unidade(u) == den)
+    );
     i.cotacao = None;
     if por && matches!(den.as_str(), "kg" | "g" | "L" | "ml") {
         i.cotacao = Some(den);

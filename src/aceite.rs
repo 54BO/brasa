@@ -357,6 +357,7 @@ fn calculos_14784() {
     let mut db = abrir(":memory:").unwrap();
     let mut n = 0;
     let mut zeros = 0;
+    let mut decimais_em_unidade_menor = 0;
     for u in m["unidades"].as_array().unwrap() {
         for q in m["quantidades_em_milesimos"].as_array().unwrap() {
             for p in m["precos_em_centavos"].as_array().unwrap() {
@@ -369,9 +370,17 @@ fn calculos_14784() {
                     } else {
                         (mil * preco + 500) / 1000
                     };
+                    let mut quantidade = json!(Quantidade(mil)).to_string();
+                    // Em g/ml, 1.001 agora denota milhar no texto. O valor
+                    // decimal da matriz e a proposta JSON continuam intactos.
+                    if (u == "g" || u == "ml") && (1000..1_000_000).contains(&mil) && mil % 10 != 0
+                    {
+                        quantidade = quantidade.replace('.', ",");
+                        decimais_em_unidade_menor += 1;
+                    }
                     let t = format!(
                         "{} {} de maminha {} {} no Mercado Sul",
-                        json!(Quantidade(mil)),
+                        quantidade,
                         u.as_str().unwrap(),
                         reais(preco),
                         if b == "item" { "tudo" } else { "cada" }
@@ -405,6 +414,7 @@ fn calculos_14784() {
         }
     }
     assert_eq!((n, zeros), (14784, 231));
+    assert_eq!(decimais_em_unidade_menor, 396);
 }
 
 #[test]
@@ -802,7 +812,7 @@ fn f05_f06_f07() {
     for (c, t, u, p, total, taxa) in [
         (
             3,
-            "2 pacotes de 750 g a 20/kg",
+            "2 pacotes de 750 g de produto a 20/kg",
             "pacote",
             2000,
             3000,
@@ -810,13 +820,20 @@ fn f05_f06_f07() {
         ),
         (
             4,
-            "2 garrafas de 500 ml a 8 cada",
+            "2 garrafas de 500 ml de produto a 8 cada",
             "garrafa",
             800,
             1600,
             "16,00/L",
         ),
-        (5, "2 sacos por 30 tudo", "saco", 3000, 3000, "15,00/saco"),
+        (
+            5,
+            "2 sacos de produto por 30 tudo",
+            "saco",
+            3000,
+            3000,
+            "15,00/saco",
+        ),
     ] {
         let r = enviar(
             &mut db,

@@ -3,9 +3,15 @@ mod aceite;
 mod compra;
 mod conversa;
 mod evidencia;
+#[cfg(test)]
+mod financeiros;
 mod ia;
 mod locais;
 mod produtos;
+#[cfg(test)]
+mod propriedades;
+#[cfg(test)]
+mod recuperacao;
 mod telegram;
 #[cfg(test)]
 mod testes;
@@ -30,6 +36,7 @@ fn main() -> Result<()> {
         url: "https://api.groq.com/openai/v1/chat/completions".into(),
         http: Client::builder()
             .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
             .connect_timeout(Duration::from_secs(4))
             .build()?,
     };

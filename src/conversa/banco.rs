@@ -125,7 +125,12 @@ pub(super) fn confirmacao(
         .optional()?)
 }
 pub(super) fn limpar(db: &Connection, conta: i64) -> Result<()> {
-    for tabela in ["rascunhos", "confirmacoes", "sugestoes_produto"] {
+    for tabela in [
+        "rascunhos",
+        "confirmacoes",
+        "sugestoes_produto",
+        "dificuldades",
+    ] {
         db.execute(&format!("DELETE FROM {tabela} WHERE conta=?"), [conta])?;
     }
     Ok(())
@@ -149,6 +154,17 @@ pub(super) fn desfazer(
     Ok(r)
 }
 pub(super) fn persistir(db: &Connection, conta: i64, l: &mut Lote) -> Result<String> {
+    let mut soma = 0_i64;
+    for c in &mut l.compras {
+        ensure!(c.local.is_some() && c.total_informado.is_none_or(|p| p == c.total()));
+        for i in &mut c.itens {
+            let sub = i.calculo.as_ref().context("item incompleto")?.subtotal;
+            ensure!(i.produto.is_some() && i.subtotal_informado.is_none_or(|p| p == sub));
+            soma = soma.checked_add(sub).context("soma inválida")?;
+            i.subtotal_informado = None;
+        }
+    }
+    ensure!(l.total.is_none_or(|p| p == soma));
     for (t, id) in &l.termos {
         db.execute(
             "INSERT OR REPLACE INTO apelidos VALUES(?,?,?)",

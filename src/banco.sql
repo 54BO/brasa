@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS respostas (
  conta INTEGER NOT NULL, mensagem INTEGER NOT NULL, texto TEXT NOT NULL,
  PRIMARY KEY(conta,mensagem)
 );
+-- Uma dificuldade já ocorreu nesta pendência. Não guarda a mensagem.
+CREATE TABLE IF NOT EXISTS dificuldades(conta INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS locais(
  conta INTEGER NOT NULL, chave TEXT NOT NULL, nome TEXT NOT NULL,
  PRIMARY KEY(conta,chave)

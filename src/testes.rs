@@ -258,9 +258,17 @@ fn especies_multiplas_e_correcao() {
     assert!(r.contains("Trocar costela suína por paleta"));
     assert!(comando(&mut db, 1, 6, "sim").contains("paleta de qual animal"));
     assert_eq!(soma(&db), 23940);
-    assert!(comando(&mut db, 1, 7, "cordeiro").contains("Corrigi"));
+    let previa = comando(&mut db, 1, 7, "cordeiro");
+    assert!(
+        previa.contains("paleta") && previa.contains("Confirma"),
+        "{previa}"
+    );
+    assert!(!previa.contains("Corrigi"));
     assert_eq!(soma(&db), 23940);
-    assert!(comando(&mut db, 1, 8, "/ultima").contains("coração de frango"));
+    assert!(comando(&mut db, 1, 8, "/ultima").contains("costela suína"));
+    assert!(comando(&mut db, 1, 9, "sim").contains("Corrigi"));
+    assert_eq!(soma(&db), 23940);
+    assert!(comando(&mut db, 1, 10, "/ultima").contains("coração de frango"));
     assert_eq!(
         db.query_row("SELECT categoria FROM itens_comprados", [], |r| r
             .get::<_, String>(0))

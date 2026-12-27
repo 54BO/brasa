@@ -1,0 +1,148 @@
+{
+  "versao": "A",
+  "turno": {
+    "id": "F01.1",
+    "texto": "No Sul, 2 kg de picanha por 150",
+    "espera": {
+      "centavos": 15000,
+      "linhas": 1,
+      "quantidade": 2,
+      "local": "Sul",
+      "produto": "picanha",
+      "unidade": "kg"
+    }
+  },
+  "data": "2026-12-21",
+  "caminho": "http",
+  "serie": "principal",
+  "eventos": [],
+  "contexto": {
+    "contexto": null,
+    "hoje": "2026-12-21",
+    "mensagem": "No Sul, 2 kg de picanha por 150"
+  },
+  "http": 200,
+  "limites": {
+    "x-ratelimit-limit-requests": 100,
+    "x-ratelimit-limit-tokens": 8000,
+    "x-ratelimit-remaining-requests": 99,
+    "x-ratelimit-remaining-tokens": 6337
+  },
+  "conteudo": "{\n  \"acao\": \"nova\",\n  \"compras\": [\n    {\n      \"alvo\": null,\n      \"data\": null,\n      \"evidencia_total\": null,\n      \"itens\": [\n        {\n          \"base\": \"item\",\n          \"conteudo\": null,\n          \"cotacao\": null,\n          \"linha\": null,\n          \"operacao\": null,\n          \"preco\": 15000,\n          \"produto\": \"picanha\",\n          \"quantidade\": 2,\n          \"trecho\": \"2 kg de picanha por 150\",\n          \"unidade\": \"kg\",\n          \"unidade_conteudo\": null\n        }\n      ],\n      \"local\": \"Sul\",\n      \"total_informado\": null\n    }\n  ],\n  \"evidencia_total\": null,\n  \"pergunta\": null,\n  \"total_conjunto\": null\n}",
+  "entrada": 1012,
+  "fim": "stop",
+  "modelo": "openai/gpt-oss-120b",
+  "saida": 314,
+  "total": 1326,
+  "antes": {
+    "apelidos": [],
+    "centavos": 0,
+    "compras_ativas": [],
+    "confirmacoes": [],
+    "distintos": [],
+    "itens_comprados": [],
+    "locais": [],
+    "rascunhos": [],
+    "sugestoes_produto": []
+  },
+  "chamadas": 1,
+  "depois": {
+    "apelidos": [],
+    "centavos": 15000,
+    "compras_ativas": [
+      {
+        "conta": 71,
+        "dados": {
+          "alvo": 1,
+          "data": "2026-12-21",
+          "itens": [
+            {
+              "base": "item",
+              "calculo": {
+                "aproximado": false,
+                "aproximado_comercial": false,
+                "comercial": 7500,
+                "comparavel": 2,
+                "custo": 7500,
+                "subtotal": 15000,
+                "unidade": "kg"
+              },
+              "conteudo": null,
+              "cotacao": null,
+              "linha": 1,
+              "medida": null,
+              "preco": 15000,
+              "produto": "picanha",
+              "quantidade": 2,
+              "unidade": "kg"
+            }
+          ],
+          "local": "Sul",
+          "total_informado": null,
+          "versao": 4
+        },
+        "grupo": 1,
+        "id": 1,
+        "mensagem_origem": 1,
+        "revisao": 0,
+        "total_centavos": 15000,
+        "total_conjunto": null
+      }
+    ],
+    "confirmacoes": [],
+    "distintos": [],
+    "itens_comprados": [
+      {
+        "aproximado": 0,
+        "aproximado_comercial": 0,
+        "base": "item",
+        "categoria": "Bovinos",
+        "compra_id": 1,
+        "conta": 71,
+        "conteudo": null,
+        "cotacao": null,
+        "custo_centavos": 7500,
+        "custo_comercial_centavos": 7500,
+        "data_compra": "2026-12-21",
+        "estabelecimento": "Sul",
+        "familia": "picanha",
+        "familia_id": 2,
+        "grupo": 1,
+        "linha": 1,
+        "mensagem_origem": 1,
+        "preco_centavos": 15000,
+        "produto": "picanha",
+        "quantidade": 2,
+        "quantidade_comparavel": 2,
+        "subtotal_centavos": 15000,
+        "unidade": "kg",
+        "unidade_comparavel": "kg",
+        "unidade_conteudo": null
+      }
+    ],
+    "locais": [
+      {
+        "chave": "sul",
+        "conta": 71,
+        "nome": "Sul"
+      }
+    ],
+    "rascunhos": [],
+    "sugestoes_produto": []
+  },
+  "erro": null,
+  "f01": true,
+  "ia_us": 984026,
+  "reentrega": true,
+  "resposta": "Anotei ✅\nSul · 21/12/2026\n2 kg de picanha · R$ 150,00 (R$ 75,00/kg)",
+  "turno_us": 1013341,
+  "perguntas": [
+    null,
+    null
+  ],
+  "repetiu": false,
+  "divergencias": [],
+  "primeira": null,
+  "conclusao_correta": true,
+  "primeira_divergencia": null
+}

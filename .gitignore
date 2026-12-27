@@ -8,3 +8,7 @@
 *.bak
 *.log
 /backups/
+__pycache__/
+*.pyc
+# Passagem entre sessões com informações da instalação local.
+/docs/v0.6.0/PASSAGEM.md
